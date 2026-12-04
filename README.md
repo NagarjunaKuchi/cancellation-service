@@ -1,2 +1,46 @@
-# cancellation-service
-cancellation-service
+# NIRA Cancellation Service
+
+Config-driven case workflow service for NIN/AIN stop-listing and cancellation. Java 21, Spring Boot 4.2, PostgreSQL 16.
+
+* The workflow (statuses, stages, actions, roles, guards, timers, queues, notifications) is data in `cs_workflow_config`, versioned and validated before publishing. A new review level (for example a Taluk officer) is a config change, not a schema or code change; see `WorkflowValidatorTest.newReviewLevelNeedsOnlyConfig`.
+* Seven tables: `cs_case`, `cs_stage_record`, `cs_case_event` (append-only, monthly partitions), `cs_document`, `cs_assignment_cursor`, `cs_ref_data`, `cs_workflow_config`, plus `cs_outbox`.
+* Reporting views `v_*` and the `cs_reporting` role are for Superset (see the deployment repo files).
+
+## Run locally
+
+```bash
+export DB_URL=jdbc:postgresql://localhost:5432/cancellation DB_USER=... DB_PASSWORD=...
+export OIDC_ISSUER_URI=https://<keycloak>/realms/<realm>
+export DIRECTORY_TYPE=static INTEGRATION_MODE=stub     # dev only; see "Not done yet"
+mvn spring-boot:run
+```
+
+Tests: `mvn verify` runs unit tests; integration tests need PostgreSQL (`CS_TEST_DB_URL`, `CS_TEST_DB_USER`, `CS_TEST_DB_PASSWORD`) and are skipped when it is not set.
+
+## Configuration
+
+| Variable | Purpose |
+|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` | PostgreSQL |
+| `OIDC_ISSUER_URI` | Keycloak realm issuer (JWT validation) |
+| `DIRECTORY_TYPE` | `keycloak` (admin API, service account) or `static` (dev) |
+| `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` | service account for the user directory |
+| `INTEGRATION_MODE` | `stub` logs and succeeds. No other mode exists yet, so startup fails without it |
+| `DOCUMENT_PATH` | local document store |
+| `CORS_ORIGINS` | allowed UI origins |
+
+Secrets come from the environment or a secret store; none are committed.
+
+## API
+
+`/api/v1`: `GET /me`, `POST /cases`, `GET /cases?q=`, `GET /cases/{appId}`, `POST /cases/{appId}/actions`, `GET /queues`, `GET /queues/{code}/cases`, `POST /documents`, `GET /documents/{id}/content`, `GET /workflow`, `GET /ref-data/{type}`, and admin: `/admin/workflow/{validate,drafts,versions,{v}/publish,{v}/copy-to-draft}`, `PUT /admin/ref-data/{type}/{code}`.
+Errors are RFC 7807 problem documents with a stable `code`. Health: `/actuator/health/{liveness,readiness}`; metrics: `/actuator/prometheus` (admin role).
+
+## Not done yet (be aware)
+
+* Real MOSIP / ID Repository / IDA / SMS / e-mail adapters: only the ports (`integration/Gateways`) and a log-only stub exist.
+* Object storage adapter: local filesystem only (`ObjectStore` is the port).
+* Keycloak directory adapter and the service-account permissions it needs are unverified against NIRA's realm.
+* Docker image is untested (no Docker daemon in the build environment).
+* No load, security or penetration testing has been done.
+* Values marked `derived` in the workflow and `DUMMY` in reference data are working decisions, not client-confirmed.

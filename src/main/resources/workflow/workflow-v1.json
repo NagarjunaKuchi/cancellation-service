@@ -1,0 +1,1281 @@
+{
+  "name": "NIRA Cancellation workflow",
+  "roles": {
+    "LEGAL_OFFICER": {
+      "label": "Legal Officer",
+      "keycloakRole": "CAN_LEGAL_OFFICER",
+      "searchAll": true
+    },
+    "LEGAL_SUPERVISOR": {
+      "label": "Legal Office Supervisor",
+      "keycloakRole": "CAN_LEGAL_SUPERVISOR",
+      "searchAll": true
+    },
+    "DISTRICT_OFFICER": {
+      "label": "District Officer",
+      "keycloakRole": "CAN_DISTRICT_OFFICER",
+      "searchAll": false
+    },
+    "EXECUTIVE_DIRECTOR": {
+      "label": "Executive Director",
+      "keycloakRole": "CAN_EXECUTIVE_DIRECTOR",
+      "searchAll": true
+    },
+    "STOPLIST_SUBMITTER": {
+      "label": "Authorised Submitter",
+      "keycloakRole": "CAN_STOPLIST_SUBMITTER",
+      "searchAll": false
+    },
+    "SYSTEM_ADMIN": {
+      "label": "System Administrator",
+      "keycloakRole": "CAN_ADMIN",
+      "searchAll": true
+    },
+    "AUDITOR": {
+      "label": "Auditor (read-only)",
+      "keycloakRole": "CAN_AUDITOR",
+      "searchAll": true
+    }
+  },
+  "intake": {
+    "roles": [
+      "STOPLIST_SUBMITTER",
+      "LEGAL_OFFICER"
+    ],
+    "initialStatus": "STOP_LISTED",
+    "autoAction": "REVIEW",
+    "assignee": {
+      "strategy": "ROUND_ROBIN",
+      "role": "LEGAL_OFFICER",
+      "excludeReporter": true
+    },
+    "hooks": [
+      "SET_STOPLISTED",
+      "SEND_STATUS_MA"
+    ],
+    "notify": "STOP_LIST_SUBMITTED",
+    "documentStage": "SUBMISSION"
+  },
+  "statuses": [
+    {
+      "code": "STOP_LISTED",
+      "label": "Stop-Listed",
+      "description": "Initial stop-listing has been submitted.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "UNDER_REVIEW",
+      "label": "Under Review",
+      "description": "Awaiting 1st-level review.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "INTERVIEW_SCHEDULED",
+      "label": "Interview Scheduled",
+      "description": "Flagged / scheduled for interview.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "INTERVIEW_PENDING",
+      "label": "Interview Pending",
+      "description": "Interview case kept pending.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "NOTICE_ISSUED",
+      "label": "Notice Issued",
+      "description": "Notice of Intention to Cancel is active.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "NOTICE_PENDING",
+      "label": "Notice Pending",
+      "description": "Notice kept pending (+60 days, once).",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "DISTRICT_REVIEW",
+      "label": "District Review",
+      "description": "Case is with the District Office.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "DISTRICT_REVIEW_COMPLETED",
+      "label": "District Review Completed",
+      "description": "District submitted its outcome; awaiting Legal Officer.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.2 only (CF-07)"
+    },
+    {
+      "code": "ESCALATED",
+      "label": "Escalated",
+      "description": "Escalated to the Legal Office Supervisor.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "CLEARED",
+      "label": "Cleared",
+      "description": "Concern resolved, notice cleared or application rejected. NIN/AIN not deactivated.",
+      "terminal": true,
+      "final": true,
+      "brd": "8.1"
+    },
+    {
+      "code": "CANCELLED",
+      "label": "Cancelled",
+      "description": "NIN/AIN has been deactivated.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "AUTO_CANCELLED",
+      "label": "Automatically Cancelled",
+      "description": "System cancelled after the configured period.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "REVERSAL_PENDING",
+      "label": "Reversal Pending",
+      "description": "Reversal request awaiting Executive Director decision.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1"
+    },
+    {
+      "code": "REVERSAL_APPROVED",
+      "label": "Reversal Approved",
+      "description": "Cancellation reversed and NIN/AIN reactivated.",
+      "terminal": true,
+      "final": true,
+      "brd": "8.1"
+    },
+    {
+      "code": "REVERSAL_REJECTED",
+      "label": "Reversal Rejected",
+      "description": "Reversal rejected; NIN/AIN remains inactive.",
+      "terminal": false,
+      "final": true,
+      "brd": "8.1"
+    },
+    {
+      "code": "RE_REGISTRATION_PENDING",
+      "label": "Re-registration Pending",
+      "description": "Reversal approved; re-registration required, reactivation on hold.",
+      "terminal": false,
+      "final": false,
+      "brd": "8.1 / 6.8"
+    }
+  ],
+  "stages": [
+    {
+      "code": "NOTICE",
+      "label": "Notice of Intention to Cancel",
+      "timer": {
+        "days": 180,
+        "onExpiry": "AUTO_EXPIRY_180",
+        "extend": {
+          "days": 60,
+          "maxTimes": 1
+        }
+      }
+    },
+    {
+      "code": "INTERVIEW",
+      "label": "Interview",
+      "timer": {
+        "days": 30,
+        "onExpiry": "AUTO_EXPIRY_30"
+      }
+    },
+    {
+      "code": "DISTRICT_REVIEW",
+      "label": "District review",
+      "unitType": "DISTRICT"
+    },
+    {
+      "code": "ESCALATION",
+      "label": "Escalation to Supervisor"
+    },
+    {
+      "code": "REVERSAL",
+      "label": "Reversal of cancellation"
+    },
+    {
+      "code": "REJECTION",
+      "label": "Rejection"
+    },
+    {
+      "code": "CANCELLATION",
+      "label": "Cancellation"
+    }
+  ],
+  "actions": [
+    {
+      "code": "REVIEW",
+      "label": "Start review",
+      "roles": [
+        "SYSTEM"
+      ],
+      "from": [
+        "STOP_LISTED"
+      ],
+      "to": "UNDER_REVIEW",
+      "system": true,
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "brd": "8.2"
+    },
+    {
+      "code": "ISSUE_NOTICE",
+      "label": "Issue Notice of Intention to Cancel",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "INTERVIEW_SCHEDULED",
+        "INTERVIEW_PENDING",
+        "DISTRICT_REVIEW_COMPLETED",
+        "ESCALATED"
+      ],
+      "to": "NOTICE_ISSUED",
+      "opens": "NOTICE",
+      "closes": [
+        "INTERVIEW",
+        "ESCALATION"
+      ],
+      "assignee": {
+        "strategy": "LEGAL_OWNER"
+      },
+      "notify": "NOTICE_ISSUED",
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "INTERVIEW",
+          "fields": [
+            "notes"
+          ],
+          "whenStatusIn": [
+            "INTERVIEW_SCHEDULED",
+            "INTERVIEW_PENDING"
+          ],
+          "message": "Record the interview outcome before choosing an action"
+        }
+      ],
+      "commentRequired": false,
+      "brd": "7.2#1; 8.2; 6.4 s9; 6.5 s9; 6.6",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "FLAG_INTERVIEW",
+      "label": "Flag for Interview",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "DISTRICT_REVIEW_COMPLETED",
+        "ESCALATED"
+      ],
+      "to": "INTERVIEW_SCHEDULED",
+      "opens": "INTERVIEW",
+      "closes": [
+        "ESCALATION"
+      ],
+      "assignee": {
+        "strategy": "LEGAL_OWNER"
+      },
+      "notify": "INTERVIEW_SCHEDULED",
+      "brd": "7.2#3; 8.2",
+      "fields": [
+        {
+          "name": "interviewReason",
+          "label": "Reason for interview",
+          "type": "ref",
+          "required": true,
+          "refType": "INTERVIEW_REASON"
+        },
+        {
+          "name": "interviewDate",
+          "label": "Interview date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "venue",
+          "label": "Venue",
+          "type": "text",
+          "required": false,
+          "maxLength": 200
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "FORWARD_DISTRICT",
+      "label": "Forward to District Office",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "ESCALATED"
+      ],
+      "to": "DISTRICT_REVIEW",
+      "opens": "DISTRICT_REVIEW",
+      "closes": [
+        "ESCALATION"
+      ],
+      "assignee": {
+        "strategy": "ROUND_ROBIN",
+        "role": "DISTRICT_OFFICER",
+        "unitFrom": "unitCode"
+      },
+      "brd": "7.2#4; 7.3.4; 8.2",
+      "fields": [
+        {
+          "name": "unitCode",
+          "label": "District office",
+          "type": "ref",
+          "required": true,
+          "refType": "UNIT",
+          "bind": "unit"
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "SUBMIT_TO_LEGAL",
+      "label": "Submit district outcome",
+      "roles": [
+        "DISTRICT_OFFICER"
+      ],
+      "from": [
+        "DISTRICT_REVIEW"
+      ],
+      "to": "DISTRICT_REVIEW_COMPLETED",
+      "closes": [
+        "DISTRICT_REVIEW"
+      ],
+      "assignee": {
+        "strategy": "LEGAL_OWNER"
+      },
+      "documentStage": "DISTRICT",
+      "commentRequired": true,
+      "brd": "6.5 s7-8; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments / observations",
+          "type": "longtext",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "ESCALATE",
+      "label": "Escalate to Supervisor",
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "DISTRICT_REVIEW_COMPLETED"
+      ],
+      "to": "ESCALATED",
+      "opens": "ESCALATION",
+      "assignee": {
+        "strategy": "ROUND_ROBIN",
+        "role": "LEGAL_SUPERVISOR"
+      },
+      "brd": "7.2#6; 8.2",
+      "fields": [
+        {
+          "name": "escalationReason",
+          "label": "Escalation reason",
+          "type": "ref",
+          "required": true,
+          "refType": "ESCALATION_REASON"
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "CANCEL_ALIEN",
+      "label": "Cancel Alien Registration (AIN)",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "ESCALATED"
+      ],
+      "to": "CANCELLED",
+      "records": "CANCELLATION",
+      "closes": [
+        "ESCALATION"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "hooks": [
+        "DEACTIVATE_ID"
+      ],
+      "notify": "CANCELLATION_APPROVED",
+      "guards": [
+        {
+          "type": "caseField",
+          "field": "idType",
+          "equals": "AIN",
+          "message": "Only AIN (alien) records can use this action"
+        }
+      ],
+      "derived": true,
+      "brd": "7.2#2; 7.3.2 (missing from 8.2)",
+      "fields": [
+        {
+          "name": "cancelReason",
+          "label": "Reason",
+          "type": "ref",
+          "required": true,
+          "refType": "ALIEN_CANCEL_REASON"
+        },
+        {
+          "name": "cardSurrender",
+          "label": "Card surrendered",
+          "type": "ref",
+          "required": true,
+          "refType": "CARD_SURRENDER"
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "CANCEL_DEFECT",
+      "label": "Cancel NIN/AIN - Gender Defect",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "ESCALATED"
+      ],
+      "to": "CANCELLED",
+      "records": "CANCELLATION",
+      "closes": [
+        "ESCALATION"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "hooks": [
+        "DEACTIVATE_ID"
+      ],
+      "notify": "CANCELLATION_APPROVED",
+      "brd": "7.2#5; 7.3.5; 8.2",
+      "fields": [
+        {
+          "name": "defectReason",
+          "label": "Defect reason",
+          "type": "ref",
+          "required": true,
+          "refType": "DEFECT_REASON"
+        },
+        {
+          "name": "cardSurrender",
+          "label": "Card surrendered",
+          "type": "ref",
+          "required": true,
+          "refType": "CARD_SURRENDER"
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "REJECT",
+      "label": "Reject application",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "UNDER_REVIEW",
+        "DISTRICT_REVIEW_COMPLETED",
+        "ESCALATED"
+      ],
+      "to": "CLEARED",
+      "records": "REJECTION",
+      "closes": [
+        "ESCALATION"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "notify": "CANCELLATION_REJECTED",
+      "derived": true,
+      "brd": "7.2#7; 7.3.7 (missing from 8.2)",
+      "fields": [
+        {
+          "name": "rejectionReason",
+          "label": "Rejection reason",
+          "type": "ref",
+          "required": true,
+          "refType": "REJECTION_REASON"
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "RECORD_NOTICE_SERVICE",
+      "label": "Record notice service",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "NOTICE_ISSUED",
+        "NOTICE_PENDING"
+      ],
+      "to": "$SAME",
+      "writesStage": "NOTICE",
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "brd": "6.3 s6-8",
+      "fields": [
+        {
+          "name": "served",
+          "label": "Notice served",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "publicationName",
+          "label": "Newspaper / publication",
+          "type": "text",
+          "required": false,
+          "requiredWhen": {
+            "field": "served",
+            "equals": false
+          },
+          "maxLength": 200
+        },
+        {
+          "name": "publicationDate",
+          "label": "Publication date",
+          "type": "date",
+          "required": false,
+          "requiredWhen": {
+            "field": "served",
+            "equals": false
+          }
+        },
+        {
+          "name": "pageNumber",
+          "label": "Page number",
+          "type": "text",
+          "required": false,
+          "maxLength": 20
+        }
+      ],
+      "documentWhen": {
+        "field": "served",
+        "equals": false,
+        "stage": "NOTICE",
+        "categories": [
+          "NEWSPAPER_PUBLICATION"
+        ]
+      }
+    },
+    {
+      "code": "RECORD_INTERVIEW",
+      "label": "Record interview outcome",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "INTERVIEW_SCHEDULED",
+        "INTERVIEW_PENDING"
+      ],
+      "to": "$SAME",
+      "writesStage": "INTERVIEW",
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "documentStage": "INTERVIEW",
+      "brd": "6.4 s6-8; UI p23",
+      "fields": [
+        {
+          "name": "appeared",
+          "label": "Applicant appeared",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "interviewDate",
+          "label": "Date of interview",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "notes",
+          "label": "Interview notes and outcome",
+          "type": "longtext",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "KEEP_PENDING_NOTICE",
+      "label": "Keep notice pending (+60 days)",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "NOTICE_ISSUED"
+      ],
+      "to": "NOTICE_PENDING",
+      "extendTimer": "NOTICE",
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "NOTICE",
+          "fields": [
+            "served"
+          ],
+          "message": "Record whether the notice has been served before choosing an action"
+        }
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "brd": "6.3 s9c; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "KEEP_PENDING_INTERVIEW",
+      "label": "Keep interview pending",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "INTERVIEW_SCHEDULED"
+      ],
+      "to": "INTERVIEW_PENDING",
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "INTERVIEW",
+          "fields": [
+            "notes"
+          ],
+          "whenStatusIn": [
+            "INTERVIEW_SCHEDULED",
+            "INTERVIEW_PENDING"
+          ],
+          "message": "Record the interview outcome before choosing an action"
+        }
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "brd": "6.4 s9c; 8.2 (no extension: BR5)",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "CLEAR_FLAG",
+      "label": "Clear interview flag",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "INTERVIEW_SCHEDULED",
+        "INTERVIEW_PENDING"
+      ],
+      "to": "CLEARED",
+      "closes": [
+        "INTERVIEW"
+      ],
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "INTERVIEW",
+          "fields": [
+            "notes"
+          ],
+          "whenStatusIn": [
+            "INTERVIEW_SCHEDULED",
+            "INTERVIEW_PENDING"
+          ],
+          "message": "Record the interview outcome before choosing an action"
+        }
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "notify": "CANCELLATION_REJECTED",
+      "brd": "6.4 s9b; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "CLEAR_NOTICE",
+      "label": "Clear notice",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "NOTICE_ISSUED",
+        "NOTICE_PENDING"
+      ],
+      "to": "CLEARED",
+      "closes": [
+        "NOTICE"
+      ],
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "NOTICE",
+          "fields": [
+            "served"
+          ],
+          "message": "Record whether the notice has been served before choosing an action"
+        }
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "notify": "CANCELLATION_REJECTED",
+      "brd": "6.3 s9b; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "CANCEL_RECORD",
+      "label": "Cancel record",
+      "roles": [
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
+      ],
+      "from": [
+        "NOTICE_ISSUED",
+        "NOTICE_PENDING"
+      ],
+      "to": "CANCELLED",
+      "closes": [
+        "NOTICE"
+      ],
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "NOTICE",
+          "fields": [
+            "served"
+          ],
+          "message": "Record whether the notice has been served before choosing an action"
+        }
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "hooks": [
+        "DEACTIVATE_ID"
+      ],
+      "notify": "CANCELLATION_APPROVED",
+      "brd": "6.3 s9a; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "AUTO_EXPIRY_180",
+      "label": "Automatic cancellation after notice period",
+      "roles": [
+        "SYSTEM"
+      ],
+      "from": [
+        "NOTICE_ISSUED",
+        "NOTICE_PENDING"
+      ],
+      "to": "AUTO_CANCELLED",
+      "system": true,
+      "closes": [
+        "NOTICE"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "hooks": [
+        "DEACTIVATE_ID"
+      ],
+      "notify": "AUTO_CANCELLED",
+      "brd": "6.3 BR5; 8.2"
+    },
+    {
+      "code": "AUTO_EXPIRY_30",
+      "label": "Interview window elapsed - move to Notice",
+      "roles": [
+        "SYSTEM"
+      ],
+      "from": [
+        "INTERVIEW_SCHEDULED",
+        "INTERVIEW_PENDING"
+      ],
+      "to": "NOTICE_ISSUED",
+      "system": true,
+      "opens": "NOTICE",
+      "closes": [
+        "INTERVIEW"
+      ],
+      "assignee": {
+        "strategy": "LEGAL_OWNER"
+      },
+      "notify": "NOTICE_ISSUED",
+      "derived": true,
+      "brd": "6.4 BR6 (working decision AS-07)"
+    },
+    {
+      "code": "REQUEST_REVERSAL",
+      "label": "Request reversal of cancellation",
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "from": [
+        "CANCELLED",
+        "AUTO_CANCELLED"
+      ],
+      "to": "REVERSAL_PENDING",
+      "opens": "REVERSAL",
+      "assignedOnly": false,
+      "assignee": {
+        "strategy": "ROUND_ROBIN",
+        "role": "EXECUTIVE_DIRECTOR"
+      },
+      "documentStage": "REVERSAL",
+      "notify": "REVERSAL_SUBMITTED",
+      "commentRequired": true,
+      "brd": "6.7 s6-10; 8.2",
+      "fields": [
+        {
+          "name": "reversalReason",
+          "label": "Reason for reversal",
+          "type": "ref",
+          "required": true,
+          "refType": "REVERSAL_REASON"
+        },
+        {
+          "name": "reRegistrationRequired",
+          "label": "Re-registration required",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "ED_APPROVE",
+      "label": "Approve reversal",
+      "roles": [
+        "EXECUTIVE_DIRECTOR"
+      ],
+      "from": [
+        "REVERSAL_PENDING"
+      ],
+      "to": "REVERSAL_APPROVED",
+      "closes": [
+        "REVERSAL"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "hooks": [
+        "REACTIVATE_ID"
+      ],
+      "notify": "REVERSAL_APPROVED",
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "REVERSAL",
+          "field": "reRegistrationRequired",
+          "equals": false,
+          "message": "Re-registration is required for this request - use 'Approve with re-registration'"
+        }
+      ],
+      "brd": "6.7 s11-13; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "ED_APPROVE_REREG",
+      "label": "Approve reversal - re-registration required",
+      "roles": [
+        "EXECUTIVE_DIRECTOR"
+      ],
+      "from": [
+        "REVERSAL_PENDING"
+      ],
+      "to": "RE_REGISTRATION_PENDING",
+      "closes": [
+        "REVERSAL"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "notify": "REVERSAL_APPROVED",
+      "guards": [
+        {
+          "type": "stageData",
+          "stage": "REVERSAL",
+          "field": "reRegistrationRequired",
+          "equals": true,
+          "message": "Re-registration was not requested for this reversal"
+        }
+      ],
+      "brd": "6.7 s13a; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "ED_REJECT",
+      "label": "Reject reversal",
+      "roles": [
+        "EXECUTIVE_DIRECTOR"
+      ],
+      "from": [
+        "REVERSAL_PENDING"
+      ],
+      "to": "REVERSAL_REJECTED",
+      "closes": [
+        "REVERSAL"
+      ],
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "notify": "REVERSAL_REJECTED",
+      "commentRequired": true,
+      "brd": "6.7 Result 4; 8.2",
+      "fields": [
+        {
+          "name": "comment",
+          "label": "Comments",
+          "type": "longtext",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "REREG_APPROVED",
+      "label": "Re-registration approved",
+      "roles": [
+        "SYSTEM"
+      ],
+      "from": [
+        "RE_REGISTRATION_PENDING"
+      ],
+      "to": "REVERSAL_APPROVED",
+      "system": true,
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "hooks": [
+        "REACTIVATE_ID"
+      ],
+      "notify": "REREG_APPROVED",
+      "brd": "6.8 Outcome; 8.2"
+    },
+    {
+      "code": "REREG_REJECTED",
+      "label": "Re-registration rejected",
+      "roles": [
+        "SYSTEM"
+      ],
+      "from": [
+        "RE_REGISTRATION_PENDING"
+      ],
+      "to": "$SAME",
+      "system": true,
+      "assignee": {
+        "strategy": "KEEP"
+      },
+      "notify": "REREG_REJECTED",
+      "derived": true,
+      "brd": "6.8 (outcome after rejection not defined - CL)"
+    },
+    {
+      "code": "ADMIN_REASSIGN",
+      "label": "Reassign case",
+      "roles": [
+        "SYSTEM_ADMIN"
+      ],
+      "from": [
+        "*"
+      ],
+      "to": "$SAME",
+      "builtin": "REASSIGN",
+      "assignedOnly": false,
+      "commentRequired": true,
+      "derived": true,
+      "brd": "Derived (CL-23 admin)",
+      "fields": [
+        {
+          "name": "assigneeId",
+          "label": "Assign to (user id)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "comment",
+          "label": "Reason",
+          "type": "longtext",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "queues": [
+    {
+      "code": "REVIEW",
+      "label": "Applications for Review",
+      "statuses": [
+        "UNDER_REVIEW",
+        "DISTRICT_REVIEW_COMPLETED"
+      ],
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "scope": "ASSIGNED"
+    },
+    {
+      "code": "INTERVIEW",
+      "label": "Flagged for Interview",
+      "statuses": [
+        "INTERVIEW_SCHEDULED",
+        "INTERVIEW_PENDING"
+      ],
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "scope": "ASSIGNED"
+    },
+    {
+      "code": "NOTICE",
+      "label": "Notice Sent to Cancel",
+      "statuses": [
+        "NOTICE_ISSUED",
+        "NOTICE_PENDING"
+      ],
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "scope": "ASSIGNED"
+    },
+    {
+      "code": "DISTRICT",
+      "label": "Sent to District",
+      "statuses": [
+        "DISTRICT_REVIEW"
+      ],
+      "roles": [
+        "DISTRICT_OFFICER"
+      ],
+      "scope": "ASSIGNED"
+    },
+    {
+      "code": "DISTRICT_REFERRED",
+      "label": "My district referrals",
+      "statuses": [
+        "DISTRICT_REVIEW"
+      ],
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "scope": "OWNED"
+    },
+    {
+      "code": "ESCALATED",
+      "label": "Escalated Applications",
+      "statuses": [
+        "ESCALATED"
+      ],
+      "roles": [
+        "LEGAL_SUPERVISOR"
+      ],
+      "scope": "ASSIGNED"
+    },
+    {
+      "code": "REVERSAL_ELIGIBLE",
+      "label": "Cancelled records (reversal)",
+      "statuses": [
+        "CANCELLED",
+        "AUTO_CANCELLED"
+      ],
+      "roles": [
+        "LEGAL_OFFICER"
+      ],
+      "scope": "ALL"
+    },
+    {
+      "code": "REVERSAL_DECISION",
+      "label": "Reversal requests",
+      "statuses": [
+        "REVERSAL_PENDING"
+      ],
+      "roles": [
+        "EXECUTIVE_DIRECTOR"
+      ],
+      "scope": "ASSIGNED"
+    },
+    {
+      "code": "REVERSAL_TRACK",
+      "label": "Reversal tracking",
+      "statuses": [
+        "REVERSAL_PENDING",
+        "RE_REGISTRATION_PENDING",
+        "REVERSAL_APPROVED",
+        "REVERSAL_REJECTED"
+      ],
+      "roles": [
+        "LEGAL_OFFICER",
+        "EXECUTIVE_DIRECTOR"
+      ],
+      "scope": "ALL"
+    },
+    {
+      "code": "ALL",
+      "label": "All cases",
+      "statuses": [],
+      "roles": [
+        "SYSTEM_ADMIN",
+        "AUDITOR",
+        "LEGAL_SUPERVISOR"
+      ],
+      "scope": "ALL"
+    },
+    {
+      "code": "SUBMITTED",
+      "label": "My submissions",
+      "statuses": [],
+      "roles": [
+        "STOPLIST_SUBMITTER",
+        "LEGAL_OFFICER"
+      ],
+      "scope": "REPORTER"
+    }
+  ]
+}
