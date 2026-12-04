@@ -49,6 +49,27 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(p);
     }
 
+    /** Framework errors that already know their status (405, 415, 400 for bad input, 404 for no handler) keep it. */
+    @ExceptionHandler(org.springframework.web.ErrorResponseException.class)
+    ResponseEntity<ProblemDetail> framework(org.springframework.web.ErrorResponseException e) {
+        ProblemDetail p = ProblemDetail.forStatus(e.getStatusCode());
+        p.setProperty("code", "REQUEST_REJECTED");
+        return ResponseEntity.status(e.getStatusCode()).body(p);
+    }
+
+    @ExceptionHandler({org.springframework.web.HttpRequestMethodNotSupportedException.class, org.springframework.web.HttpMediaTypeNotSupportedException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class, org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.servlet.resource.NoResourceFoundException.class})
+    ResponseEntity<ProblemDetail> request(Exception e) {
+        HttpStatus st = e instanceof org.springframework.web.HttpRequestMethodNotSupportedException ? HttpStatus.METHOD_NOT_ALLOWED
+                : e instanceof org.springframework.web.HttpMediaTypeNotSupportedException ? HttpStatus.UNSUPPORTED_MEDIA_TYPE
+                : e instanceof org.springframework.web.servlet.resource.NoResourceFoundException ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST;
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(st, "The request could not be processed");
+        p.setProperty("code", "REQUEST_REJECTED");
+        return ResponseEntity.status(st).body(p);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> other(Exception e) {
         log.error("Unhandled error", e);

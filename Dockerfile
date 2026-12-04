@@ -13,5 +13,5 @@ COPY --from=build /src/target/cancellation-service-*.jar app.jar
 USER 10001
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError" DOCUMENT_PATH=/data/documents
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s CMD ["sh","-c","exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+HEALTHCHECK --interval=30s --timeout=3s CMD ["bash","-c","exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
 ENTRYPOINT ["java","-jar","/app/app.jar"]
