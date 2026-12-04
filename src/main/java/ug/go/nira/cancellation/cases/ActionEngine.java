@@ -27,7 +27,8 @@ public class ActionEngine {
         public Map<String, Object> dataOrEmpty() { return data == null ? Map.of() : data; }
         public List<UUID> docsOrEmpty() { return documentIds == null ? List.of() : documentIds; }
     }
-    public record Availability(String code, String label, boolean enabled, String reason, List<Field> fields, boolean commentRequired) {}
+    public record Availability(String code, String label, boolean enabled, String reason, List<Field> fields, boolean commentRequired,
+                               List<String> requiredDocuments) {}
 
     private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
 
@@ -175,7 +176,8 @@ public class ActionEngine {
                         .param("id", row.id()).param("s", a.extendTimer()).query(Integer.class).optional().orElse(null);
                 if (used != null && used >= wf.stage(a.extendTimer()).timer().extend().maxTimes()) reason = "The timer was already extended";
             }
-            out.add(new Availability(a.code(), a.label(), reason == null, reason, a.fieldsOrEmpty(), a.commentRequired()));
+            List<String> docs = a.documentStage() == null ? List.of() : refs.mandatoryDocs(a.documentStage(), row.idType());
+            out.add(new Availability(a.code(), a.label(), reason == null, reason, a.fieldsOrEmpty(), a.commentRequired(), docs));
         }
         return out;
     }

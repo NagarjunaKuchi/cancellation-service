@@ -10,7 +10,8 @@ public record CancellationProperties(
         @DefaultValue Directory directory,
         @DefaultValue Integration integration,
         @DefaultValue Storage storage,
-        @DefaultValue Outbox outbox) {
+        @DefaultValue Outbox outbox,
+        @DefaultValue Reports reports) {
 
     public record Cors(@DefaultValue("http://localhost:4200") List<String> allowedOrigins) {}
 
@@ -25,4 +26,7 @@ public record CancellationProperties(
     public record Storage(@DefaultValue("./data/documents") String path) {}
 
     public record Outbox(@DefaultValue("8") int maxAttempts, @DefaultValue("5000") long pollMillis) {}
+
+    /** Superset guest-token issuing. Not verified against a running Superset. Leave supersetUrl empty to disable. */
+    public record Reports(String supersetUrl, String username, String password, List<String> dashboards) {}
 }

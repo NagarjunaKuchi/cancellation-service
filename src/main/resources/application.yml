@@ -73,3 +73,8 @@ cancellation:
   outbox:
     max-attempts: 8
     poll-millis: 5000
+  reports:
+    superset-url: ${SUPERSET_URL:}
+    username: ${SUPERSET_USER:}
+    password: ${SUPERSET_PASSWORD:}
+    dashboards: ${SUPERSET_DASHBOARDS:}
