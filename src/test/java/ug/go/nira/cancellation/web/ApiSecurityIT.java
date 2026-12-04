@@ -1,0 +1,71 @@
+package ug.go.nira.cancellation.web;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@EnabledIfEnvironmentVariable(named = "CS_TEST_DB_URL", matches = ".+")
+class ApiSecurityIT {
+    static final String SCHEMA = "sec_" + Long.toHexString(System.nanoTime());
+
+    @DynamicPropertySource
+    static void props(DynamicPropertyRegistry r) {
+        String url = System.getenv().getOrDefault("CS_TEST_DB_URL", "jdbc:postgresql://localhost/x");
+        r.add("spring.datasource.url", () -> url + "?currentSchema=" + SCHEMA);
+        r.add("spring.datasource.username", () -> System.getenv().getOrDefault("CS_TEST_DB_USER", "postgres"));
+        r.add("spring.datasource.password", () -> System.getenv().getOrDefault("CS_TEST_DB_PASSWORD", ""));
+        r.add("spring.flyway.default-schema", () -> SCHEMA);
+        r.add("spring.datasource.hikari.schema", () -> SCHEMA);
+        r.add("spring.flyway.schemas", () -> SCHEMA);
+        r.add("spring.flyway.create-schemas", () -> "true");
+        r.add("cancellation.directory.type", () -> "static");
+        r.add("cancellation.integration.mode", () -> "stub");
+        r.add("cancellation.storage.path", () -> System.getProperty("java.io.tmpdir") + "/cs-it-docs2");
+    }
+
+    @MockitoBean JwtDecoder jwtDecoder;
+    @Autowired MockMvc mvc;
+
+    @Test void healthIsPublicButApiRequiresToken() throws Exception {
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/queues")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/actuator/prometheus")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/something-else")).andExpect(status().isUnauthorized());
+    }
+
+    @Test void tokenWithoutAnApplicationRoleIsForbidden() throws Exception {
+        mvc.perform(get("/api/v1/queues").with(jwt().jwt(j -> j.subject("u1").claim("realm_access", Map.of("roles", List.of("offline_access"))))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test void roleMappedFromKeycloakRealmRolesAndQueuesAreRoleScoped() throws Exception {
+        mvc.perform(get("/api/v1/queues").with(jwt().jwt(j -> j.subject("lo-9").claim("name", "Officer").claim("realm_access", Map.of("roles", List.of("CAN_LEGAL_OFFICER"))))
+                        .authorities(new SimpleGrantedAuthority("ROLE_CAN_LEGAL_OFFICER"))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.code=='REVIEW')]").exists()).andExpect(jsonPath("$[?(@.code=='REVERSAL_DECISION')]").doesNotExist());
+        mvc.perform(get("/api/v1/me").with(jwt().jwt(j -> j.subject("lo-9").claim("realm_access", Map.of("roles", List.of("CAN_LEGAL_OFFICER"))))
+                        .authorities(new SimpleGrantedAuthority("ROLE_CAN_LEGAL_OFFICER"))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.roles[0]").value("LEGAL_OFFICER"));
+    }
+
+    @Test void adminEndpointsNeedTheAdminRole() throws Exception {
+        mvc.perform(get("/api/v1/admin/workflow/versions").with(jwt().jwt(j -> j.subject("lo-9").claim("realm_access", Map.of("roles", List.of("CAN_LEGAL_OFFICER"))))
+                        .authorities(new SimpleGrantedAuthority("ROLE_CAN_LEGAL_OFFICER")))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/admin/workflow/versions").with(jwt().jwt(j -> j.subject("a1").claim("realm_access", Map.of("roles", List.of("CAN_ADMIN"))))
+                        .authorities(new SimpleGrantedAuthority("ROLE_CAN_ADMIN")))).andExpect(status().isOk());
+    }
+}

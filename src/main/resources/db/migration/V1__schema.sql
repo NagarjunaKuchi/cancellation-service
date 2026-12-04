@@ -57,6 +57,9 @@ CREATE TABLE cs_case (
     assigned_to_role     varchar(50),
     assigned_at          timestamptz,
     stage_due_at         timestamptz,
+    owner_id             varchar(100),
+    owner_name           varchar(200),
+    owner_role           varchar(50),
     attrs                jsonb        NOT NULL DEFAULT '{}'::jsonb,
     closed_at            timestamptz,
     idempotency_key      varchar(100),
@@ -73,6 +76,8 @@ CREATE UNIQUE INDEX uq_cs_case_open_id ON cs_case (id_type, id_value) WHERE clos
 CREATE UNIQUE INDEX uq_cs_case_idem ON cs_case (idempotency_key) WHERE idempotency_key IS NOT NULL;
 CREATE INDEX ix_cs_case_queue ON cs_case (status, assigned_to_id);
 CREATE INDEX ix_cs_case_assignee ON cs_case (assigned_to_id, status);
+CREATE INDEX ix_cs_case_owner ON cs_case (owner_id, status) WHERE owner_id IS NOT NULL;
+CREATE INDEX ix_cs_case_reporter ON cs_case (reporter_id, created_at DESC);
 CREATE INDEX ix_cs_case_id_value ON cs_case (id_value);
 CREATE INDEX ix_cs_case_due ON cs_case (stage_due_at) WHERE stage_due_at IS NOT NULL;
 CREATE INDEX ix_cs_case_created ON cs_case (created_at DESC);

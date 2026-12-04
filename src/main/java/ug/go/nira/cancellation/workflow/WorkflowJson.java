@@ -10,4 +10,12 @@ public final class WorkflowJson {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
     private WorkflowJson() {}
+
+    /** Parses a stored definition; a malformed one is a 422 for the caller. */
+    public static WorkflowDef parse(String json) {
+        try { return MAPPER.readValue(json, WorkflowDef.class); }
+        catch (tools.jackson.core.JacksonException e) {
+            throw ug.go.nira.cancellation.common.ApiException.invalid("BAD_DEFINITION", "Workflow definition cannot be read: " + e.getOriginalMessage());
+        }
+    }
 }

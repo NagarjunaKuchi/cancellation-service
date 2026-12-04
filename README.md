@@ -3,8 +3,23 @@
 Config-driven case workflow service for NIN/AIN stop-listing and cancellation. Java 21, Spring Boot 4.2, PostgreSQL 16.
 
 * The workflow (statuses, stages, actions, roles, guards, timers, queues, notifications) is data in `cs_workflow_config`, versioned and validated before publishing. A new review level (for example a Taluk officer) is a config change, not a schema or code change; see `WorkflowValidatorTest.newReviewLevelNeedsOnlyConfig`.
-* Seven tables: `cs_case`, `cs_stage_record`, `cs_case_event` (append-only, monthly partitions), `cs_document`, `cs_assignment_cursor`, `cs_ref_data`, `cs_workflow_config`, plus `cs_outbox`.
+* Eight tables: `cs_case`, `cs_stage_record`, `cs_case_event` (append-only, monthly partitions), `cs_document`, `cs_assignment_cursor`, `cs_ref_data`, `cs_workflow_config` and `cs_outbox`.
 * Reporting views `v_*` and the `cs_reporting` role are for Superset (see the deployment repo files).
+
+## Code layout
+
+Controllers hold no business logic; each request goes controller, service interface, implementation, Spring Data repository.
+
+| Package | Content |
+|---|---|
+| `web` | REST controllers: bind the request, call one service, return a DTO. `@CurrentActor` injects the caller |
+| `service` | Service interfaces (`CaseService`, `ActionService`, `QueueService`, `DocumentService`, `WorkflowAdminService`, ...) |
+| `service.impl` | Implementations. `ActionServiceImpl` is the workflow engine: it reads the case's pinned workflow definition and applies an action |
+| `repository` | Spring Data JPA repositories (derived queries, JPQL, Specifications; native SQL only for `SKIP LOCKED`, advisory locks and sequences) |
+| `domain` | JPA entities; Hibernate validates them against the Flyway schema at startup (`ddl-auto: validate`) |
+| `dto` | Request and response records; entities never leave the service layer |
+| `scheduler` | Triggers for the outbox and the timers; the work is in the services |
+| `workflow`, `security`, `integration`, `storage`, `common` | Workflow definition model and validator, JWT/role mapping, outbound ports, document store port, error handling |
 
 ## Run locally
 

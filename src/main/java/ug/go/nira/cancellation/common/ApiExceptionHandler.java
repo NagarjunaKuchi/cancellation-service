@@ -42,6 +42,13 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(p);
     }
 
+    @ExceptionHandler({org.springframework.orm.ObjectOptimisticLockingFailureException.class, jakarta.persistence.OptimisticLockException.class})
+    ResponseEntity<ProblemDetail> stale(Exception e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The case was changed concurrently; reload and retry");
+        p.setProperty("code", "STALE_VERSION");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(p);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> other(Exception e) {
         log.error("Unhandled error", e);

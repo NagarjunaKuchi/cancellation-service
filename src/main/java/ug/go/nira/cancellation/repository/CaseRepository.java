@@ -1,0 +1,24 @@
+package ug.go.nira.cancellation.repository;
+
+import jakarta.persistence.LockModeType;
+import java.util.*;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
+import ug.go.nira.cancellation.domain.CaseEntity;
+
+public interface CaseRepository extends JpaRepository<CaseEntity, UUID>, JpaSpecificationExecutor<CaseEntity> {
+    Optional<CaseEntity> findByApplicationId(String applicationId);
+    Optional<CaseEntity> findByIdempotencyKey(String key);
+
+    /** Row lock for the duration of the transaction: every state change starts here. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CaseEntity c where c.id = :id")
+    Optional<CaseEntity> lockById(@Param("id") UUID id);
+
+    @Query("select c from CaseEntity c where c.applicationId = :key or c.idValue = :key order by c.createdAt desc")
+    List<CaseEntity> findByApplicationIdOrIdValue(@Param("key") String key, Pageable page);
+
+    @Query(value = "select cs_next_application_id()", nativeQuery = true)
+    String nextApplicationId();
+}
