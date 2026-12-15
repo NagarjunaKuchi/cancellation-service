@@ -1,0 +1,13 @@
+# Overlay for the E2E test environment. Use together with the stack in cancellation-design/deploy:
+#   docker compose -f docker-compose.yml -f <this file> up -d --wait
+# Test-only changes (nothing here belongs in a real deployment):
+#  - publish PostgreSQL on localhost so the tests can verify persisted state over JDBC
+#  - publish the service itself on localhost (the UI proxy only forwards /api/), for actuator and header tests
+#  - run the timer job every 10 s instead of every 5 min so timer scenarios finish quickly
+services:
+  postgres:
+    ports: ["127.0.0.1:${E2E_DB_PORT:-5433}:5432"]
+  service:
+    ports: ["127.0.0.1:${E2E_SERVICE_PORT:-18080}:8080"]
+    environment:
+      CANCELLATION_TIMERS_CRON: "*/10 * * * * *"

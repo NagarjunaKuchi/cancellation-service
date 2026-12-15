@@ -1,0 +1,2219 @@
+[
+ {
+  "id": "E2E-ADM-01",
+  "title": "admin-only endpoints refuse every other role and anonymous callers",
+  "cls": "AdminE2E",
+  "method": "adminOnly",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-02",
+  "title": "versions list: exactly one ACTIVE version, newest first",
+  "cls": "AdminE2E",
+  "method": "versions",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-03",
+  "title": "validate accepts the active definition and reports errors for broken ones, without persisting anything",
+  "cls": "AdminE2E",
+  "method": "validate",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-04",
+  "title": "saving an invalid draft is refused with INVALID_WORKFLOW and creates no version",
+  "cls": "AdminE2E",
+  "method": "invalidDraft",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-04b",
+  "title": "OBSERVATION: a definition with no queues passes validation (nobody could then work any case)",
+  "cls": "AdminE2E",
+  "method": "emptyQueuesAccepted",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-05",
+  "title": "publish rules: unknown version 404, non-draft 409 NOT_A_DRAFT",
+  "cls": "AdminE2E",
+  "method": "publishRules",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-06",
+  "title": "publishing a copy: cases created earlier stay pinned to their version, new cases use the new one, both keep working",
+  "cls": "AdminE2E",
+  "method": "publishPinning",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-07",
+  "title": "reference data upsert: create, read back, update, deactivate; validation of type, code and label",
+  "cls": "AdminE2E",
+  "method": "refDataUpsert",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ADM-08",
+  "title": "ref-data list for an unknown type is empty, not an error",
+  "cls": "AdminE2E",
+  "method": "unknownType",
+  "tags": [
+   "admin"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-01",
+  "title": "notice timer expiry auto-cancels the case (AUTO_EXPIRY_180) and queues deactivation + notification",
+  "cls": "AsyncE2E",
+  "method": "noticeExpiry",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-02",
+  "title": "interview timer expiry issues the notice automatically (AUTO_EXPIRY_30) and reassigns to the case owner",
+  "cls": "AsyncE2E",
+  "method": "interviewExpiry",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-03",
+  "title": "timers that are not due, or whose stage is already closed, do not fire",
+  "cls": "AsyncE2E",
+  "method": "notDueDoesNotFire",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-04",
+  "title": "timer action is not repeated: exactly one AUTO_EXPIRY_180 event per case",
+  "cls": "AsyncE2E",
+  "method": "firesOnce",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-05",
+  "title": "outbox rows reach SENT with attempts >= 1, unique dedupe keys, kinds HOOK/NOTIFY, no row stuck PENDING",
+  "cls": "AsyncE2E",
+  "method": "outboxDelivery",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-06",
+  "title": "duplicate dedupe_key is rejected by the database (at-most-once enqueue)",
+  "cls": "AsyncE2E",
+  "method": "outboxDedupeConstraint",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-ASY-07",
+  "title": "outbox state machine: only PENDING/SENT/FAILED/DEAD allowed",
+  "cls": "AsyncE2E",
+  "method": "outboxStateCheck",
+  "tags": [
+   "async"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-01",
+  "title": "Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully",
+  "cls": "DbIntegrityE2E",
+  "method": "flyway",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-02",
+  "title": "only one open case per identifier: unique partial index rejects a second open row",
+  "cls": "DbIntegrityE2E",
+  "method": "uniqueOpen",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-03",
+  "title": "idempotency key is unique across cases",
+  "cls": "DbIntegrityE2E",
+  "method": "uniqueIdempotency",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-04",
+  "title": "event table is partitioned and future partitions exist (timer job maintains 12 months ahead)",
+  "cls": "DbIntegrityE2E",
+  "method": "partitions",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-05",
+  "title": "foreign keys: stage records and documents cannot point at a missing case; events and outbox have no FK (known design gap)",
+  "cls": "DbIntegrityE2E",
+  "method": "foreignKeys",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-06",
+  "title": "application ids follow CSP-yyyy-nnnnnnnnn and are unique across all cases",
+  "cls": "DbIntegrityE2E",
+  "method": "applicationIdFormat",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-07",
+  "title": "optimistic-lock version on a case only ever increases, and equals the number of applied actions",
+  "cls": "DbIntegrityE2E",
+  "method": "versionConsistency",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-08",
+  "title": "closed_at is set iff the status is terminal in the workflow (CLEARED, REVERSAL_APPROVED)",
+  "cls": "DbIntegrityE2E",
+  "method": "closedAtConsistency",
+  "tags": [
+   "db"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DB-09",
+  "title": "KNOWN DEFECT: no NIN/AIN value may appear in the service log (Hibernate JDBC error logger prints the unique-key detail)",
+  "cls": "DbIntegrityE2E",
+  "method": "noIdsInLogs",
+  "tags": [
+   "db",
+   "defect"
+  ],
+  "param": false,
+  "outcomes": {
+   "defect": {
+    "pass_": 0,
+    "fail": 1,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-01",
+  "title": "valid pdf, png and jpg are accepted and stored as STAGED with size, type and SHA-256",
+  "cls": "DocumentE2E",
+  "method": "validTypes",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-02",
+  "title": "content round-trip: downloaded bytes equal uploaded bytes",
+  "cls": "DocumentE2E",
+  "method": "roundTrip",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-03",
+  "title": "rejected: disallowed extension, content not matching the extension, empty file, unreadable (<4 bytes)",
+  "cls": "DocumentE2E",
+  "method": "rejectedFiles",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-04",
+  "title": "size boundary: exactly 10 MB accepted, 10 MB + 1 byte refused with FILE_TOO_LARGE",
+  "cls": "DocumentE2E",
+  "method": "sizeBoundary",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-05",
+  "title": "unknown or missing document category, missing file part",
+  "cls": "DocumentE2E",
+  "method": "badRequests",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-06",
+  "title": "stored file name is sanitised: path separators cannot survive",
+  "cls": "DocumentE2E",
+  "method": "fileNameSanitised",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-07",
+  "title": "a staged (unattached) document can be downloaded only by its uploader",
+  "cls": "DocumentE2E",
+  "method": "stagedAccess",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-08",
+  "title": "an attached document follows case visibility: assignee, reporter and oversight roles read it, unrelated roles get 404",
+  "cls": "DocumentE2E",
+  "method": "attachedAccess",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-09",
+  "title": "unknown and malformed document ids: 404 / 400",
+  "cls": "DocumentE2E",
+  "method": "unknownIds",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-10",
+  "title": "action documents: wrong-category document does not satisfy a mandatory requirement",
+  "cls": "DocumentE2E",
+  "method": "wrongCategoryDoesNotCount",
+  "tags": [
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-11",
+  "title": "KNOWN DEFECT: a document uploaded by user A can be attached to a case by user B (uploader not checked)",
+  "cls": "DocumentE2E",
+  "method": "attachByNonUploader",
+  "tags": [
+   "defect",
+   "documents"
+  ],
+  "param": false,
+  "outcomes": {
+   "defect": {
+    "pass_": 0,
+    "fail": 1,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-01",
+  "title": "submit NIN: 201, persisted case, events, documents, outbox",
+  "cls": "IntakeE2E",
+  "method": "happyPathNin",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-02",
+  "title": "submit AIN works the same way",
+  "cls": "IntakeE2E",
+  "method": "happyPathAin",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-03",
+  "title": "a legal officer may also submit and is never assigned their own case",
+  "cls": "IntakeE2E",
+  "method": "officerSubmits",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-04",
+  "title": "round-robin assignment alternates between the two legal officers",
+  "cls": "IntakeE2E",
+  "method": "roundRobin",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-05",
+  "title": "missing/blank <param> gives 422 VALIDATION naming the field",
+  "cls": "IntakeE2E",
+  "method": "missingMandatory",
+  "tags": [
+   "functional"
+  ],
+  "param": true,
+  "outcomes": {
+   "default": {
+    "pass_": 4,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-06",
+  "title": "terms not accepted, missing or false gives 422",
+  "cls": "IntakeE2E",
+  "method": "termsMustBeAccepted",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-07",
+  "title": "unsupported values: idType, reason, entity, OTHER without text",
+  "cls": "IntakeE2E",
+  "method": "unsupportedValues",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-08",
+  "title": "length boundaries: idValue 50/51, email 254/255, phone 30/31, country 10/11",
+  "cls": "IntakeE2E",
+  "method": "lengthBoundaries",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-09",
+  "title": "malformed bodies: empty, array, wrong types, wrong content type",
+  "cls": "IntakeE2E",
+  "method": "malformedBodies",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-10",
+  "title": "unicode and special characters are stored verbatim",
+  "cls": "IntakeE2E",
+  "method": "unicode",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-11",
+  "title": "identifiers are trimmed and upper-cased, and the duplicate check uses the normalised value",
+  "cls": "IntakeE2E",
+  "method": "normalisation",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-12",
+  "title": "second open case for the same NIN: 409 ALREADY_OPEN, nothing persisted, documents stay reusable",
+  "cls": "IntakeE2E",
+  "method": "duplicateOpenCase",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-13",
+  "title": "mandatory documents: none, only one of two, unknown ids, already-used ids",
+  "cls": "IntakeE2E",
+  "method": "documentRules",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-14",
+  "title": "idempotency: replay returns the original outcome without a second case; foreign or malformed key rejected",
+  "cls": "IntakeE2E",
+  "method": "idempotency",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-15",
+  "title": "concurrency: 8 simultaneous submissions for one NIN create exactly one case",
+  "cls": "IntakeE2E",
+  "method": "concurrentDuplicates",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-16",
+  "title": "concurrency: 6 simultaneous replays of one Idempotency-Key yield one case and no server error",
+  "cls": "IntakeE2E",
+  "method": "concurrentSameKey",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-17",
+  "title": "date of birth: valid, leap day, invalid format, impossible date",
+  "cls": "IntakeE2E",
+  "method": "dateOfBirth",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-18",
+  "title": "application ids are unique and strictly increasing",
+  "cls": "IntakeE2E",
+  "method": "applicationIds",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-19",
+  "title": "reference-data driven rules: DOB_MANDATORY setting changes behaviour without a restart",
+  "cls": "IntakeE2E",
+  "method": "dobMandatorySetting",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-INT-20",
+  "title": "submit with more than the configured number of files (UPLOAD_MAX_FILES=10) must be rejected",
+  "cls": "IntakeE2E",
+  "method": "tooManyFiles",
+  "tags": [
+   "defect",
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "defect": {
+    "pass_": 0,
+    "fail": 1,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-PERF-01",
+  "title": "40 concurrent reads (queues, search, detail) from 10 parallel callers: no errors, p95 under 3 s",
+  "cls": "PerfSmokeE2E",
+  "method": "concurrentReads",
+  "tags": [
+   "perf"
+  ],
+  "param": false,
+  "outcomes": {
+   "perf": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-PERF-02",
+  "title": "20 distinct cases submitted concurrently: all 201, unique application ids, assignment spread over both officers",
+  "cls": "PerfSmokeE2E",
+  "method": "concurrentSubmissions",
+  "tags": [
+   "perf"
+  ],
+  "param": false,
+  "outcomes": {
+   "perf": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-PERF-03",
+  "title": "outbox drains: 20 fresh cases are fully delivered within 90 s",
+  "cls": "PerfSmokeE2E",
+  "method": "outboxDrain",
+  "tags": [
+   "perf"
+  ],
+  "param": false,
+  "outcomes": {
+   "perf": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-01",
+  "title": "/me returns identity and roles of the caller, per user",
+  "cls": "QueryE2E",
+  "method": "me",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-02",
+  "title": "search by application id and by NIN (case-insensitive, trimmed) finds the case; blank and unknown return empty",
+  "cls": "QueryE2E",
+  "method": "search",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-03",
+  "title": "identifiers are masked in lists and the full value is shown only in the detail",
+  "cls": "QueryE2E",
+  "method": "masking",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-04",
+  "title": "detail visibility: reporter, assignee, supervisor, admin, auditor see it; unrelated officer / district officer do not",
+  "cls": "QueryE2E",
+  "method": "detailVisibility",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-05",
+  "title": "search scope: submitter and district officer cannot find cases of others; legal officers can (searchAll role)",
+  "cls": "QueryE2E",
+  "method": "searchScope",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-06",
+  "title": "queue list is role specific and counts match the paged total",
+  "cls": "QueryE2E",
+  "method": "queues",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-07",
+  "title": "queue paging: size is clamped to 1..100, negative page to 0, pages do not overlap",
+  "cls": "QueryE2E",
+  "method": "paging",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-08",
+  "title": "queue access: unknown queue and a queue the role does not own give 404",
+  "cls": "QueryE2E",
+  "method": "queueAccess",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-09",
+  "title": "a case moves between queues as its status changes",
+  "cls": "QueryE2E",
+  "method": "caseMovesBetweenQueues",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-Q-10",
+  "title": "/workflow exposes the active definition to any authenticated user and not to anonymous callers",
+  "cls": "QueryE2E",
+  "method": "workflowRead",
+  "tags": [
+   "query"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-REP-01",
+  "title": "anonymous is 401; roles without report access are 403",
+  "cls": "ReportsE2E",
+  "method": "authorisation",
+  "tags": [
+   "reports"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-REP-02",
+  "title": "permitted roles get 503 REPORTS_DISABLED when reports are off, or 404 for an unlisted dashboard when on; never a token for an unlisted dashboard",
+  "cls": "ReportsE2E",
+  "method": "configuration",
+  "tags": [
+   "reports"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-REP-03",
+  "title": "missing dashboard parameter gives 400",
+  "cls": "ReportsE2E",
+  "method": "missingParam",
+  "tags": [
+   "reports"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-FLT-01",
+  "title": "database outage: overall health goes DOWN, API answers with a server error (not a hang or 2xx), full recovery without restarting the service, data intact",
+  "cls": "ResilienceE2E",
+  "method": "databaseOutage",
+  "tags": [
+   "fault"
+  ],
+  "param": false,
+  "outcomes": {
+   "fault": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-FLT-02",
+  "title": "identity provider outage: already-issued tokens keep working or are refused cleanly; never a 5xx stack trace; recovery after restart",
+  "cls": "ResilienceE2E",
+  "method": "identityProviderOutage",
+  "tags": [
+   "fault"
+  ],
+  "param": false,
+  "outcomes": {
+   "fault": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-FLT-03",
+  "title": "outbox survives a database restart: queued rows are delivered afterwards, none lost or duplicated",
+  "cls": "ResilienceE2E",
+  "method": "outboxAcrossRestart",
+  "tags": [
+   "fault"
+  ],
+  "param": false,
+  "outcomes": {
+   "fault": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-01",
+  "title": "health endpoint is public and shows no component details",
+  "cls": "SecurityE2E",
+  "method": "healthPublic",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-02",
+  "title": "prometheus needs the admin role: 401 anonymous, 403 submitter, 200 admin",
+  "cls": "SecurityE2E",
+  "method": "prometheusProtected",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-03",
+  "title": "<param> is not exposed even to an administrator",
+  "cls": "SecurityE2E",
+  "method": "dangerousActuatorEndpointsNotExposed",
+  "tags": [
+   "security"
+  ],
+  "param": true,
+  "outcomes": {
+   "default": {
+    "pass_": 7,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-04",
+  "title": "GET <param> without a token is 401",
+  "cls": "SecurityE2E",
+  "method": "getWithoutTokenIs401",
+  "tags": [
+   "security"
+  ],
+  "param": true,
+  "outcomes": {
+   "default": {
+    "pass_": 10,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-05",
+  "title": "POST/PUT <param> without a token is 401",
+  "cls": "SecurityE2E",
+  "method": "writeWithoutTokenIs401",
+  "tags": [
+   "security"
+  ],
+  "param": true,
+  "outcomes": {
+   "default": {
+    "pass_": 7,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-06",
+  "title": "malformed, tampered and unsigned tokens are rejected with 401",
+  "cls": "SecurityE2E",
+  "method": "badTokens",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-07",
+  "title": "API responses carry the security headers and a correlation id",
+  "cls": "SecurityE2E",
+  "method": "headers",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-08",
+  "title": "CORS allows the configured origin only",
+  "cls": "SecurityE2E",
+  "method": "cors",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-09",
+  "title": "role checks: non-admin roles cannot use admin APIs, wrong roles cannot submit or act",
+  "cls": "SecurityE2E",
+  "method": "privilegeEscalation",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-10",
+  "title": "a user who is not assignee, owner, reporter and has no search-all role gets 404",
+  "cls": "SecurityE2E",
+  "method": "resourceLevelAccess",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-11",
+  "title": "SQL-injection strings are treated as data (search and create)",
+  "cls": "SecurityE2E",
+  "method": "sqlInjection",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-12",
+  "title": "stored script content is returned as inert JSON data (no sanitising, JSON content type, nosniff)",
+  "cls": "SecurityE2E",
+  "method": "xssPayload",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-13",
+  "title": "mass assignment: server-controlled fields in the create body are ignored",
+  "cls": "SecurityE2E",
+  "method": "massAssignment",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-14",
+  "title": "path traversal: file names are sanitised and ids are not used as paths",
+  "cls": "SecurityE2E",
+  "method": "pathTraversal",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-15",
+  "title": "error responses leak no stack traces or class names",
+  "cls": "SecurityE2E",
+  "method": "noInternalsInErrors",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-16",
+  "title": "search results mask the identifier, detail returns it in full only to permitted users",
+  "cls": "SecurityE2E",
+  "method": "piiMasking",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-17",
+  "title": "reference data and workflow responses contain no secrets",
+  "cls": "SecurityE2E",
+  "method": "noSecretsInConfigEndpoints",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-SEC-18",
+  "title": "a 13 MB upload is refused before it reaches the application (no 5xx)",
+  "cls": "SecurityE2E",
+  "method": "oversizeBody",
+  "tags": [
+   "security"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-01",
+  "title": "notice path: ISSUE_NOTICE -> RECORD_NOTICE_SERVICE -> CANCEL_RECORD ends CANCELLED with ID deactivation queued",
+  "cls": "WorkflowPathsE2E",
+  "method": "noticeToCancel",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-02",
+  "title": "notice path: CLEAR_NOTICE after service clears the case and closes it",
+  "cls": "WorkflowPathsE2E",
+  "method": "noticeCleared",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-03",
+  "title": "interview path: FLAG_INTERVIEW -> RECORD_INTERVIEW -> CLEAR_FLAG",
+  "cls": "WorkflowPathsE2E",
+  "method": "interviewCleared",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-04",
+  "title": "interview then keep pending then notice",
+  "cls": "WorkflowPathsE2E",
+  "method": "interviewPendingThenNotice",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-05",
+  "title": "district path: forward, district officer returns with a comment, legal issues notice",
+  "cls": "WorkflowPathsE2E",
+  "method": "districtPath",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-06",
+  "title": "SUBMIT_TO_LEGAL requires a comment and the DISTRICT document",
+  "cls": "WorkflowPathsE2E",
+  "method": "districtRules",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-07",
+  "title": "escalation path: ESCALATE then CANCEL_DEFECT",
+  "cls": "WorkflowPathsE2E",
+  "method": "escalatedDefect",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-08",
+  "title": "REJECT clears the case, closes it and queues the rejection notification",
+  "cls": "WorkflowPathsE2E",
+  "method": "reject",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-09",
+  "title": "CANCEL_ALIEN is refused for a NIN (guard) and accepted for an AIN",
+  "cls": "WorkflowPathsE2E",
+  "method": "cancelAlienGuard",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-10",
+  "title": "guards on stage data: CANCEL_RECORD/CLEAR_NOTICE before service is recorded fail; ISSUE_NOTICE without interview notes after interview fails",
+  "cls": "WorkflowPathsE2E",
+  "method": "stageGuards",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-11",
+  "title": "reversal: ED_APPROVE reactivates and closes; ED_APPROVE_REREG waits for re-registration",
+  "cls": "WorkflowPathsE2E",
+  "method": "reversalApprove",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-12",
+  "title": "ED_REJECT needs a comment; with one the case becomes REVERSAL_REJECTED",
+  "cls": "WorkflowPathsE2E",
+  "method": "reversalReject",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-13",
+  "title": "REQUEST_REVERSAL needs the REVERSAL document and a comment",
+  "cls": "WorkflowPathsE2E",
+  "method": "reversalRules",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-14",
+  "title": "roles: submitter, other legal officer, district officer, director and auditor cannot act on a case they do not own",
+  "cls": "WorkflowPathsE2E",
+  "method": "authorisation",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-15",
+  "title": "supervisor may act on a case assigned to someone else only if the action is not assignee-bound; ADMIN cannot perform business actions",
+  "cls": "WorkflowPathsE2E",
+  "method": "supervisorAndAdmin",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-16",
+  "title": "system actions and unknown actions cannot be invoked through the API",
+  "cls": "WorkflowPathsE2E",
+  "method": "systemActions",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-17",
+  "title": "action not available in the current status: 409 NOT_ALLOWED_IN_STATUS",
+  "cls": "WorkflowPathsE2E",
+  "method": "notAllowedInStatus",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-18",
+  "title": "closed case rejects further actions with 409 CASE_CLOSED and records nothing",
+  "cls": "WorkflowPathsE2E",
+  "method": "closedCase",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-19",
+  "title": "optimistic locking: stale expectedVersion gives 409 STALE_VERSION and leaves the case untouched",
+  "cls": "WorkflowPathsE2E",
+  "method": "staleVersion",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-20",
+  "title": "version increases by exactly one per action and events are contiguous",
+  "cls": "WorkflowPathsE2E",
+  "method": "versionIncrements",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-21",
+  "title": "concurrency: two actions racing on the same version, exactly one wins",
+  "cls": "WorkflowPathsE2E",
+  "method": "racingActions",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-22",
+  "title": "concurrency: ten identical actions without expectedVersion never corrupt state (one transition, others refused)",
+  "cls": "WorkflowPathsE2E",
+  "method": "racingWithoutVersion",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-23",
+  "title": "missing required field <param> gives 422 VALIDATION",
+  "cls": "WorkflowPathsE2E",
+  "method": "missingActionField",
+  "tags": [
+   "workflow"
+  ],
+  "param": true,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-23b",
+  "title": "optional field <param> may be omitted",
+  "cls": "WorkflowPathsE2E",
+  "method": "optionalActionField",
+  "tags": [
+   "workflow"
+  ],
+  "param": true,
+  "outcomes": {
+   "default": {
+    "pass_": 2,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-24",
+  "title": "invalid values: unknown reference code, malformed date, wrong boolean type",
+  "cls": "WorkflowPathsE2E",
+  "method": "invalidActionValues",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-25",
+  "title": "ADMIN_REASSIGN: comment required, unknown user refused, success moves the case and the new owner can act",
+  "cls": "WorkflowPathsE2E",
+  "method": "adminReassign",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-26",
+  "title": "event log is append-only at database level (UPDATE and DELETE rejected)",
+  "cls": "WorkflowPathsE2E",
+  "method": "eventsAppendOnly",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-27",
+  "title": "each action's comment, actor and correlation id are recorded in the event log",
+  "cls": "WorkflowPathsE2E",
+  "method": "eventAudit",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-28",
+  "title": "CURRENT BEHAVIOUR (needs business confirmation): CANCELLED case stays open and blocks a new stop-listing for the same NIN",
+  "cls": "WorkflowPathsE2E",
+  "method": "cancelledStaysOpen",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-WF-29",
+  "title": "notice kept pending after service is recorded; NOTICE_PENDING still allows service recording, clearing and cancelling",
+  "cls": "WorkflowPathsE2E",
+  "method": "noticePending",
+  "tags": [
+   "workflow"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ }
+]

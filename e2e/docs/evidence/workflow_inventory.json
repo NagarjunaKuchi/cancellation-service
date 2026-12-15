@@ -1,0 +1,435 @@
+{
+ "actions": [
+  {
+   "code": "REVIEW",
+   "system": true,
+   "roles": [
+    "SYSTEM"
+   ],
+   "from": [
+    "STOP_LISTED"
+   ],
+   "to": "UNDER_REVIEW"
+  },
+  {
+   "code": "ISSUE_NOTICE",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "INTERVIEW_SCHEDULED",
+    "INTERVIEW_PENDING",
+    "DISTRICT_REVIEW_COMPLETED",
+    "ESCALATED"
+   ],
+   "to": "NOTICE_ISSUED"
+  },
+  {
+   "code": "FLAG_INTERVIEW",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "DISTRICT_REVIEW_COMPLETED",
+    "ESCALATED"
+   ],
+   "to": "INTERVIEW_SCHEDULED"
+  },
+  {
+   "code": "FORWARD_DISTRICT",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "ESCALATED"
+   ],
+   "to": "DISTRICT_REVIEW"
+  },
+  {
+   "code": "SUBMIT_TO_LEGAL",
+   "system": false,
+   "roles": [
+    "DISTRICT_OFFICER"
+   ],
+   "from": [
+    "DISTRICT_REVIEW"
+   ],
+   "to": "DISTRICT_REVIEW_COMPLETED"
+  },
+  {
+   "code": "ESCALATE",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "DISTRICT_REVIEW_COMPLETED"
+   ],
+   "to": "ESCALATED"
+  },
+  {
+   "code": "CANCEL_ALIEN",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "ESCALATED"
+   ],
+   "to": "CANCELLED"
+  },
+  {
+   "code": "CANCEL_DEFECT",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "ESCALATED"
+   ],
+   "to": "CANCELLED"
+  },
+  {
+   "code": "REJECT",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "UNDER_REVIEW",
+    "DISTRICT_REVIEW_COMPLETED",
+    "ESCALATED"
+   ],
+   "to": "CLEARED"
+  },
+  {
+   "code": "RECORD_NOTICE_SERVICE",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "NOTICE_ISSUED",
+    "NOTICE_PENDING"
+   ],
+   "to": "$SAME"
+  },
+  {
+   "code": "RECORD_INTERVIEW",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "INTERVIEW_SCHEDULED",
+    "INTERVIEW_PENDING"
+   ],
+   "to": "$SAME"
+  },
+  {
+   "code": "KEEP_PENDING_NOTICE",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "NOTICE_ISSUED"
+   ],
+   "to": "NOTICE_PENDING"
+  },
+  {
+   "code": "KEEP_PENDING_INTERVIEW",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "INTERVIEW_SCHEDULED"
+   ],
+   "to": "INTERVIEW_PENDING"
+  },
+  {
+   "code": "CLEAR_FLAG",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "INTERVIEW_SCHEDULED",
+    "INTERVIEW_PENDING"
+   ],
+   "to": "CLEARED"
+  },
+  {
+   "code": "CLEAR_NOTICE",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "NOTICE_ISSUED",
+    "NOTICE_PENDING"
+   ],
+   "to": "CLEARED"
+  },
+  {
+   "code": "CANCEL_RECORD",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER",
+    "LEGAL_SUPERVISOR"
+   ],
+   "from": [
+    "NOTICE_ISSUED",
+    "NOTICE_PENDING"
+   ],
+   "to": "CANCELLED"
+  },
+  {
+   "code": "AUTO_EXPIRY_180",
+   "system": true,
+   "roles": [
+    "SYSTEM"
+   ],
+   "from": [
+    "NOTICE_ISSUED",
+    "NOTICE_PENDING"
+   ],
+   "to": "AUTO_CANCELLED"
+  },
+  {
+   "code": "AUTO_EXPIRY_30",
+   "system": true,
+   "roles": [
+    "SYSTEM"
+   ],
+   "from": [
+    "INTERVIEW_SCHEDULED",
+    "INTERVIEW_PENDING"
+   ],
+   "to": "NOTICE_ISSUED"
+  },
+  {
+   "code": "REQUEST_REVERSAL",
+   "system": false,
+   "roles": [
+    "LEGAL_OFFICER"
+   ],
+   "from": [
+    "CANCELLED",
+    "AUTO_CANCELLED"
+   ],
+   "to": "REVERSAL_PENDING"
+  },
+  {
+   "code": "ED_APPROVE",
+   "system": false,
+   "roles": [
+    "EXECUTIVE_DIRECTOR"
+   ],
+   "from": [
+    "REVERSAL_PENDING"
+   ],
+   "to": "REVERSAL_APPROVED"
+  },
+  {
+   "code": "ED_APPROVE_REREG",
+   "system": false,
+   "roles": [
+    "EXECUTIVE_DIRECTOR"
+   ],
+   "from": [
+    "REVERSAL_PENDING"
+   ],
+   "to": "RE_REGISTRATION_PENDING"
+  },
+  {
+   "code": "ED_REJECT",
+   "system": false,
+   "roles": [
+    "EXECUTIVE_DIRECTOR"
+   ],
+   "from": [
+    "REVERSAL_PENDING"
+   ],
+   "to": "REVERSAL_REJECTED"
+  },
+  {
+   "code": "REREG_APPROVED",
+   "system": true,
+   "roles": [
+    "SYSTEM"
+   ],
+   "from": [
+    "RE_REGISTRATION_PENDING"
+   ],
+   "to": "REVERSAL_APPROVED"
+  },
+  {
+   "code": "REREG_REJECTED",
+   "system": true,
+   "roles": [
+    "SYSTEM"
+   ],
+   "from": [
+    "RE_REGISTRATION_PENDING"
+   ],
+   "to": "$SAME"
+  },
+  {
+   "code": "ADMIN_REASSIGN",
+   "system": false,
+   "roles": [
+    "SYSTEM_ADMIN"
+   ],
+   "from": [
+    "*"
+   ],
+   "to": "$SAME"
+  }
+ ],
+ "statuses": [
+  "STOP_LISTED",
+  "UNDER_REVIEW",
+  "INTERVIEW_SCHEDULED",
+  "INTERVIEW_PENDING",
+  "NOTICE_ISSUED",
+  "NOTICE_PENDING",
+  "DISTRICT_REVIEW",
+  "DISTRICT_REVIEW_COMPLETED",
+  "ESCALATED",
+  "CLEARED",
+  "CANCELLED",
+  "AUTO_CANCELLED",
+  "REVERSAL_PENDING",
+  "REVERSAL_APPROVED",
+  "REVERSAL_REJECTED",
+  "RE_REGISTRATION_PENDING"
+ ],
+ "terminal": [
+  "CLEARED",
+  "REVERSAL_APPROVED"
+ ],
+ "queues": [
+  [
+   "REVIEW",
+   "ASSIGNED",
+   [
+    "LEGAL_OFFICER"
+   ]
+  ],
+  [
+   "INTERVIEW",
+   "ASSIGNED",
+   [
+    "LEGAL_OFFICER"
+   ]
+  ],
+  [
+   "NOTICE",
+   "ASSIGNED",
+   [
+    "LEGAL_OFFICER"
+   ]
+  ],
+  [
+   "DISTRICT",
+   "ASSIGNED",
+   [
+    "DISTRICT_OFFICER"
+   ]
+  ],
+  [
+   "DISTRICT_REFERRED",
+   "OWNED",
+   [
+    "LEGAL_OFFICER"
+   ]
+  ],
+  [
+   "ESCALATED",
+   "ASSIGNED",
+   [
+    "LEGAL_SUPERVISOR"
+   ]
+  ],
+  [
+   "REVERSAL_ELIGIBLE",
+   "ALL",
+   [
+    "LEGAL_OFFICER"
+   ]
+  ],
+  [
+   "REVERSAL_DECISION",
+   "ASSIGNED",
+   [
+    "EXECUTIVE_DIRECTOR"
+   ]
+  ],
+  [
+   "REVERSAL_TRACK",
+   "ALL",
+   [
+    "LEGAL_OFFICER",
+    "EXECUTIVE_DIRECTOR"
+   ]
+  ],
+  [
+   "ALL",
+   "ALL",
+   [
+    "SYSTEM_ADMIN",
+    "AUDITOR",
+    "LEGAL_SUPERVISOR"
+   ]
+  ],
+  [
+   "SUBMITTED",
+   "REPORTER",
+   [
+    "STOPLIST_SUBMITTER",
+    "LEGAL_OFFICER"
+   ]
+  ]
+ ],
+ "stages": [
+  "NOTICE",
+  "INTERVIEW",
+  "DISTRICT_REVIEW",
+  "ESCALATION",
+  "REVERSAL",
+  "REJECTION",
+  "CANCELLATION"
+ ],
+ "roles": [
+  "AUDITOR",
+  "SYSTEM_ADMIN",
+  "LEGAL_OFFICER",
+  "DISTRICT_OFFICER",
+  "LEGAL_SUPERVISOR",
+  "EXECUTIVE_DIRECTOR",
+  "STOPLIST_SUBMITTER"
+ ]
+}
