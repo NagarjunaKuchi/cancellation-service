@@ -68,4 +68,11 @@ class ApiSecurityIT {
         mvc.perform(get("/api/v1/admin/workflow/versions").with(jwt().jwt(j -> j.subject("a1").claim("realm_access", Map.of("roles", List.of("CAN_ADMIN"))))
                         .authorities(new SimpleGrantedAuthority("ROLE_CAN_ADMIN")))).andExpect(status().isOk());
     }
+
+    @Test void malformedParametersGive400NotAServerError() throws Exception {
+        var admin = jwt().jwt(j -> j.subject("a1").claim("realm_access", Map.of("roles", List.of("CAN_ADMIN")))).authorities(new SimpleGrantedAuthority("ROLE_CAN_ADMIN"));
+        mvc.perform(get("/api/v1/queues/REVIEW/cases").param("page", "abc").with(admin)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_REJECTED"));
+        mvc.perform(get("/api/v1/documents/not-a-uuid/content").with(admin)).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/admin/workflow/abc/publish").with(admin)).andExpect(status().isBadRequest());
+    }
 }

@@ -60,7 +60,8 @@ public class ApiExceptionHandler {
     @ExceptionHandler({org.springframework.web.HttpRequestMethodNotSupportedException.class, org.springframework.web.HttpMediaTypeNotSupportedException.class,
             org.springframework.web.bind.MissingServletRequestParameterException.class, org.springframework.http.converter.HttpMessageNotReadableException.class,
             org.springframework.web.multipart.support.MissingServletRequestPartException.class,
-            org.springframework.web.servlet.resource.NoResourceFoundException.class})
+            org.springframework.web.servlet.resource.NoResourceFoundException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
     ResponseEntity<ProblemDetail> request(Exception e) {
         HttpStatus st = e instanceof org.springframework.web.HttpRequestMethodNotSupportedException ? HttpStatus.METHOD_NOT_ALLOWED
                 : e instanceof org.springframework.web.HttpMediaTypeNotSupportedException ? HttpStatus.UNSUPPORTED_MEDIA_TYPE
