@@ -123,6 +123,11 @@ class CaseServiceImpl implements CaseService {
         if (!refs.isActive("REQUESTING_ENTITY", r.requestingEntity())) errs.add("requestingEntity: not a valid entity");
         if ("OTHER".equals(r.requestingEntity()) && (r.requestingEntityOther() == null || r.requestingEntityOther().isBlank())) errs.add("requestingEntityOther: required when entity is Other");
         if ("OTHER".equals(r.reasonCode()) && (r.reasonComment() == null || r.reasonComment().isBlank())) errs.add("reasonComment: required when reason is Other");
+        tooLong(errs, "requestingEntityOther", r.requestingEntityOther(), 200);
+        tooLong(errs, "contactEmail", r.contactEmail(), 254);
+        tooLong(errs, "contactCountryCode", r.contactCountryCode(), 10);
+        tooLong(errs, "contactPhone", r.contactPhone(), 30);
+        tooLong(errs, "reasonComment", r.reasonComment(), 4000);
         if (r.dateOfBirth() == null && refs.flag("DOB_MANDATORY", false)) errs.add("dateOfBirth: required");
         if (!Boolean.TRUE.equals(r.termsAccepted())) errs.add("termsAccepted: the terms and conditions must be accepted");
         if (!errs.isEmpty()) throw ApiException.invalid("VALIDATION", "Please correct the highlighted fields", errs);
@@ -160,5 +165,9 @@ class CaseServiceImpl implements CaseService {
         access.requireView(actor, c);
         return CaseMapper.outcome(actions.execute(c.getId(), cmd.action(), cmd.expectedVersion(), actor,
                 new ActionInput(cmd.comment(), cmd.data(), cmd.documentIds())));
+    }
+
+    private static void tooLong(List<String> errs, String field, String v, int max) {
+        if (v != null && v.length() > max) errs.add(field + ": at most " + max + " characters");
     }
 }

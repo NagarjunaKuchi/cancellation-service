@@ -273,5 +273,14 @@ class WorkflowIT {
         c = act(c, lo, "RECORD_NOTICE_SERVICE", null, Map.of("served", true), null);
         return act(c, lo, "CANCEL_RECORD", null, Map.of(), null);
     }
+    @Test @Order(90)
+    void overlongContactFieldsAreRejectedAsValidationErrors() {
+        String nin = String.format("CM%012d", ++counter);
+        var req = new CreateCaseRequest("NIN", nin, null, "MULTIPLE_REGISTRATION", null, "CMI", null,
+                "a".repeat(300) + "@example.org", "+256", "700000000", docsFor("SUBMISSION"), true);
+        ApiException e = expect(() -> cases.create(SUB, req, null));
+        assertEquals("VALIDATION", e.code());
+        assertTrue(e.details().stream().anyMatch(d -> d.startsWith("contactEmail:")), e.details().toString());
+    }
     String firstCode(String type) { return jdbc.sql("SELECT code FROM cs_ref_data WHERE type=:t AND active ORDER BY sort_order, code LIMIT 1").param("t", type).query(String.class).single(); }
 }
