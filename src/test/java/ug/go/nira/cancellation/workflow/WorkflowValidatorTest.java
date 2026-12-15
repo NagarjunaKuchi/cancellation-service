@@ -89,4 +89,11 @@ class WorkflowValidatorTest {
         var r = WorkflowValidator.validate(nd, null, null);
         assertTrue(r.ok(), r.errors().toString());
     }
+
+    @Test
+    void eventWithoutTemplateIsAWarningNotAnError() throws Exception {
+        var r = WorkflowValidator.validate(load(), null, java.util.Set.of("SOME_OTHER_EVENT"));
+        assertTrue(r.errors().isEmpty(), r.errors().toString());
+        assertTrue(r.warnings().stream().anyMatch(w -> w.contains("has no template")), r.warnings().toString());
+    }
 }

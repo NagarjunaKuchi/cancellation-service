@@ -56,7 +56,7 @@ public final class WorkflowValidator {
         checkRoles(in.roles(), roles, "Intake", err);
         checkAssignee(in.assignee(), roles, "Intake", err);
         checkHooks(in.hooks(), "Intake", err);
-        checkEvent(in.notifyEvent(), knownEvents, "Intake", err);
+        checkEvent(in.notifyEvent(), knownEvents, "Intake", warn);
 
         for (ActionDef a : d.actions()) {
             String w = "Action " + a.code();
@@ -78,7 +78,7 @@ public final class WorkflowValidator {
             if (a.builtin() == null && a.assignee() == null) err.add(w + ": assignee rule missing");
             checkAssignee(a.assignee(), roles, w, err);
             checkHooks(a.hooks(), w, err);
-            checkEvent(a.notifyEvent(), knownEvents, w, err);
+            checkEvent(a.notifyEvent(), knownEvents, w, warn);
             Set<String> fieldNames = new HashSet<>();
             for (Field f : a.fieldsOrEmpty()) {
                 if (!fieldNames.add(f.name())) err.add(w + ": duplicate field " + f.name());
@@ -148,7 +148,8 @@ public final class WorkflowValidator {
         if (hs == null) return;
         for (String h : hs) if (!HOOKS.contains(h)) err.add(w + ": unknown hook " + h);
     }
-    private static void checkEvent(String ev, Set<String> known, String w, List<String> err) {
-        if (ev != null && known != null && !known.contains(ev)) err.add(w + ": notification event " + ev + " has no template");
+    /** A missing template is a warning, not an error: at run time an event without a template simply sends nothing. */
+    private static void checkEvent(String ev, Set<String> known, String w, List<String> warn) {
+        if (ev != null && known != null && !known.contains(ev)) warn.add(w + ": notification event " + ev + " has no template, so no message will be sent");
     }
 }
