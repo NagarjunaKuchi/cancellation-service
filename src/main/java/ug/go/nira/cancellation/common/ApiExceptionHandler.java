@@ -33,7 +33,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ProblemDetail> integrity(DataIntegrityViolationException e) {
-        log.warn("Data integrity violation: {}", e.getMostSpecificCause().getMessage());
+        // First line only: the DETAIL line of a PostgreSQL unique violation contains the NIN/AIN value.
+        log.warn("Data integrity violation: {}", String.valueOf(e.getMostSpecificCause().getMessage()).lines().findFirst().orElse(""));
         String m = String.valueOf(e.getMostSpecificCause().getMessage());
         String code = m.contains("uq_cs_case_open_id") ? "ALREADY_OPEN" : "CONFLICT";
         String msg = "ALREADY_OPEN".equals(code) ? "An open case already exists for this NIN/AIN" : "The request conflicts with existing data";
