@@ -38,12 +38,36 @@ class QueueServiceImpl implements QueueService {
     }
 
     @Override
-    public PageDto<CaseListItem> cases(Actor actor, String queueCode, int page, int size) {
+    public PageDto<CaseListItem> cases(Actor actor, String queueCode, int page, int size, String text, String reasonCode, String status) {
         QueueDef q = workflows.active().def().queue(queueCode);
         if (q == null || !actor.hasAny(q.roles())) throw ApiException.notFound("Queue");
         int s = Math.min(Math.max(size, 1), 100), p = Math.max(page, 0);
-        Page<CaseEntity> result = cases.findAll(spec(q, actor), PageRequest.of(p, s, Sort.by(Sort.Direction.DESC, "createdAt")));
+        Page<CaseEntity> result = cases.findAll(spec(q, actor).and(filters(text, reasonCode, status)), PageRequest.of(p, s, Sort.by(Sort.Direction.DESC, "createdAt")));
         return new PageDto<>(result.getContent().stream().map(CaseMapper::item).toList(), result.getTotalElements(), p, s);
+    }
+
+    @Override
+    public List<String> statuses(Actor actor, String queueCode) {
+        QueueDef q = workflows.active().def().queue(queueCode);
+        if (q == null || !actor.hasAny(q.roles())) throw ApiException.notFound("Queue");
+        // a queue with no status list (e.g. All applications) can hold any status
+        if (q.statuses() == null || q.statuses().isEmpty()) return workflows.active().def().statuses().stream().map(st -> st.code()).toList();
+        return q.statuses();
+    }
+
+    /** Text search is deliberately narrow: request id (partial) or the full NIN/AIN, so a list cannot be used to guess identifiers digit by digit. */
+    private static Specification<CaseEntity> filters(String text, String reasonCode, String status) {
+        return (root, query, cb) -> {
+            List<Predicate> ps = new ArrayList<>();
+            if (text != null && !text.isBlank()) {
+                String t = text.trim();
+                String like = "%" + t.toLowerCase(java.util.Locale.ROOT).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+                ps.add(cb.or(cb.like(cb.lower(root.get("applicationId")), like, '\\'), cb.equal(root.get("idValue"), t.toUpperCase(java.util.Locale.ROOT))));
+            }
+            if (reasonCode != null && !reasonCode.isBlank()) ps.add(cb.equal(root.get("reasonCode"), reasonCode.trim()));
+            if (status != null && !status.isBlank()) ps.add(cb.equal(root.get("status"), status.trim()));
+            return cb.and(ps.toArray(new Predicate[0]));
+        };
     }
 
     private static Specification<CaseEntity> spec(QueueDef q, Actor actor) {

@@ -45,7 +45,12 @@ class CaseController {
 
     @GetMapping("/queues/{code}/cases")
     PageDto<CaseListItem> queue(@CurrentActor Actor actor, @PathVariable String code,
-                                @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return queues.cases(actor, code, page, size);
+                                @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+                                @RequestParam(required = false) String q, @RequestParam(required = false) String reason,
+                                @RequestParam(required = false) String status) {
+        return queues.cases(actor, code, page, size, q, reason, status);
     }
+
+    @GetMapping("/queues/{code}/statuses")
+    List<String> queueStatuses(@CurrentActor Actor actor, @PathVariable String code) { return queues.statuses(actor, code); }
 }

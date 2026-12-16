@@ -240,7 +240,7 @@ class WorkflowIT {
         CaseEntity c = newCase();
         long mine = queueSvc.queues(ownerOf(c)).stream().filter(q -> q.code().equals("REVIEW")).findFirst().orElseThrow().count();
         assertTrue(mine >= 1);
-        assertTrue(queueSvc.cases(ownerOf(c), "REVIEW", 0, 50).items().stream().anyMatch(i -> i.applicationId().equals(c.getApplicationId())));
+        assertTrue(queueSvc.cases(ownerOf(c), "REVIEW", 0, 50, null, null, null).items().stream().anyMatch(i -> i.applicationId().equals(c.getApplicationId())));
         assertTrue(queueSvc.queues(SUB).stream().noneMatch(q -> q.code().equals("REVIEW")));
         Actor other = ownerOf(c).id().equals("lo-1") ? LO2 : LO1;
         CaseEntity r = act(c, ADMIN, "ADMIN_REASSIGN", "workload", Map.of("assigneeId", other.id()), null);
@@ -292,5 +292,24 @@ class WorkflowIT {
         c = act(c, ownerOf(c), "FLAG_INTERVIEW", "please attend", Map.of("interviewReason", "VERIFICATION_OF_CITIZENSHIP_STATUS"), List.of());
         long days = java.time.Duration.between(java.time.OffsetDateTime.now(), reload(c).getStageDueAt()).toHours() / 24;
         assertTrue(days == interviewDays || days == interviewDays - 1, "due in " + days + " days, expected " + interviewDays);
+    }
+
+    @Test @Order(98)
+    void queueSearchAndFiltersRunOnTheServer() {
+        CaseEntity c = newCase();
+        Actor lo = ownerOf(c);
+        java.util.function.Function<String[], Long> total = a -> queueSvc.cases(lo, "REVIEW", 0, 50, a[0], a[1], a[2]).total();
+        String id = c.getApplicationId();
+        assertTrue(total.apply(new String[]{id.substring(id.length() - 6), null, null}) >= 1, "partial request id");
+        assertTrue(total.apply(new String[]{id.toLowerCase(), null, null}) >= 1, "id ignoring case");
+        assertTrue(total.apply(new String[]{c.getIdValue(), null, null}) >= 1, "exact NIN");
+        assertEquals(0, total.apply(new String[]{c.getIdValue().substring(0, 6), null, null}), "partial NIN must not match");
+        assertEquals(0, total.apply(new String[]{"%", null, null}), "wildcards are literal");
+        assertTrue(total.apply(new String[]{null, "MULTIPLE_REGISTRATION", "UNDER_REVIEW"}) >= 1);
+        assertEquals(0, total.apply(new String[]{null, "FRAUD_REGISTRATION", null}), "other reason");
+        assertEquals(0, total.apply(new String[]{null, null, "CANCELLED"}), "other status");
+        assertTrue(queueSvc.statuses(lo, "REVIEW").contains("UNDER_REVIEW"));
+        expect(() -> queueSvc.statuses(SUB, "REVIEW"));
+        assertTrue(queueSvc.statuses(new Actor("sup-1", "S", Set.of("LEGAL_SUPERVISOR")), "ALL").size() > 5, "an unrestricted queue lists every status");
     }
 }
