@@ -2125,7 +2125,7 @@
                   ],
                   "query": []
                 },
-                "description": "Select any .exe or .txt file for this request (or leave it as is).",
+                "description": "Uploads a .txt file, which is not an allowed document type.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2137,7 +2137,7 @@
                     {
                       "key": "file",
                       "type": "file",
-                      "src": "bad.exe"
+                      "src": "not-allowed.txt"
                     }
                   ]
                 },

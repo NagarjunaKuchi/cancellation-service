@@ -3,8 +3,7 @@
 Files
 - `NIRA_Cancellation_Service.postman_collection.json` - 138 requests, all 18 controller endpoints + actuator, in business-flow order.
 - `NIRA_Cancellation_local.postman_environment.json` - local Docker Compose URLs and sample reference codes. `password` is blank (secret): enter the demo-user password (`DEMO_USER_PASSWORD` in `deploy/.env`).
-- `sample.pdf`, `bad.exe` - upload fixtures. In the Postman app, set the working directory to this folder (Settings > Working directory) or re-pick the file in the upload requests.
-- `build_collection.py` - regenerates the two JSON files.
+- `sample.pdf`, `not-allowed.txt` - upload fixtures (the .txt is used by the disallowed-file-type check). In the Postman app, set the working directory to this folder (Settings > Working directory) or re-pick the file in the upload requests.
 
 Prerequisites
 1. Stack running (`deploy/` compose).
