@@ -46,10 +46,23 @@ class S3ObjectStore implements ObjectStore {
             b.credentialsProvider(software.amazon.awssdk.auth.credentials.StaticCredentialsProvider.create(AwsBasicCredentials.create(c.accessKey(), c.secretKey())));
         else b.credentialsProvider(DefaultCredentialsProvider.builder().build());   // IAM role / environment
         this.s3 = b.build();
-        if (c.createBucket()) {
-            try { s3.headBucket(HeadBucketRequest.builder().bucket(bucket).build()); }
-            catch (NoSuchBucketException e) { s3.createBucket(CreateBucketRequest.builder().bucket(bucket).build()); }
+        if (c.createBucket()) ensureBucket();
+    }
+
+    /** Dev only. Retries for up to ~60 s because the store may still be starting (docker compose). */
+    private void ensureBucket() {
+        RuntimeException last = null;
+        for (int i = 0; i < 30; i++) {
+            try {
+                try { s3.headBucket(HeadBucketRequest.builder().bucket(bucket).build()); }
+                catch (NoSuchBucketException e) { s3.createBucket(CreateBucketRequest.builder().bucket(bucket).build()); }
+                return;
+            } catch (RuntimeException e) {
+                last = e;
+                try { Thread.sleep(2000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+            }
         }
+        throw new IllegalStateException("Document store bucket is not reachable", last);
     }
 
     @Override public void put(String key, InputStream in) throws IOException {

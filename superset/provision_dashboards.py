@@ -1,6 +1,7 @@
 """Idempotently creates the starter "Cancellation - Overview" dashboard in Superset through its REST API and enables embedding.
 Statistics only: the datasets are the v_rpt_* views, which carry no NIN/AIN and no application id.
 Environment: SS (Superset base URL), PW (Superset admin password), EMBED_DOMAINS (comma list of UI origins allowed to embed).
+DEV ONLY: FIXED_EMBEDDED_ID + SUPERSET_META_URI set the embedded id directly in Superset's metadata database, so the stack can be configured with a known id (needs psycopg2, present in the Superset image).
 Prints the embedded dashboard id: put it in SUPERSET_DASHBOARDS (service) and REPORT_DASHBOARDS (UI) and set REPORTS_ENABLED=true."""
 import os,sys,json,time,requests
 base=os.environ.get("SS","http://localhost:8088"); pw=os.environ["PW"]
@@ -59,4 +60,11 @@ print("dashboard",did)
 
 dom=[d.strip() for d in os.environ.get("EMBED_DOMAINS","").split(",") if d.strip()]
 r=s.post(base+f"/api/v1/dashboard/{did}/embedded",json={"allowed_domains":dom}); r.raise_for_status()
-print("EMBEDDED_ID="+r.json()["result"]["uuid"])
+embedded = r.json()["result"]["uuid"]
+fixed = os.environ.get("FIXED_EMBEDDED_ID")
+if fixed and os.environ.get("SUPERSET_META_URI"):
+    import psycopg2
+    with psycopg2.connect(os.environ["SUPERSET_META_URI"]) as conn, conn.cursor() as cur:
+        cur.execute("UPDATE embedded_dashboards SET uuid = %s WHERE dashboard_id = %s", (fixed, did))
+    embedded = fixed
+print("EMBEDDED_ID=" + embedded)
