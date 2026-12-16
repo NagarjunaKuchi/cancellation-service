@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kc.fullname" . }}
+  labels: {{- include "kc.labels" . | nindent 4 }}
+data:
+  KC_HOSTNAME: {{ .Values.config.hostname | quote }}
+  KC_DB_URL: {{ .Values.config.dbUrl | quote }}
+  UI_PUBLIC_URL: {{ .Values.config.uiPublicUrl | quote }}
+  KC_HTTP_ENABLED: "true"            # TLS ends at the ingress
+  KC_PROXY_HEADERS: xforwarded
+  KC_HEALTH_ENABLED: "true"
+  {{- if .Values.clustering.enabled }}
+  JAVA_OPTS_APPEND: {{ printf "-Djgroups.dns.query=%s-headless.%s.svc.cluster.local" (include "kc.fullname" .) .Release.Namespace | quote }}
+  {{- end }}
+  {{- range $k, $v := .Values.config.extraEnv }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}

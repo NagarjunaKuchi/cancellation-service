@@ -1,0 +1,29 @@
+{{- $mode := required "config.integrationMode is required: choose \"none\" (refuses to start until real adapters exist) or \"stub\" (UAT only, log-only dummy adapters)" .Values.config.integrationMode -}}
+{{- if not (has $mode (list "none" "stub")) }}{{ fail "config.integrationMode must be \"none\" or \"stub\"" }}{{ end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cs.fullname" . }}
+  labels: {{- include "cs.labels" . | nindent 4 }}
+data:
+  DB_URL: {{ .Values.config.dbUrl | quote }}
+  OIDC_ISSUER_URI: {{ .Values.config.oidcIssuerUri | quote }}
+  {{- with .Values.config.jwkSetUri }}
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: {{ . | quote }}
+  {{- end }}
+  DIRECTORY_TYPE: {{ .Values.config.directoryType | quote }}
+  KEYCLOAK_URL: {{ .Values.config.keycloakUrl | quote }}
+  KEYCLOAK_REALM: {{ .Values.config.keycloakRealm | quote }}
+  CORS_ORIGINS: {{ .Values.config.corsOrigins | quote }}
+  INTEGRATION_MODE: {{ $mode | quote }}
+  INTERVIEW_VALIDITY_DAYS: {{ .Values.config.interviewValidityDays | quote }}
+  DOCUMENT_PATH: /data/documents
+  {{- with .Values.config.reports.supersetUrl }}
+  SUPERSET_URL: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.reports.dashboards }}
+  SUPERSET_DASHBOARDS: {{ . | quote }}
+  {{- end }}
+  {{- range $k, $v := .Values.config.extraEnv }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}

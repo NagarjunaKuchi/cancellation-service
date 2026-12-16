@@ -1,0 +1,46 @@
+image:
+  repository: ghcr.io/nagarjunakuchi/nira-keycloak
+  tag: ""                      # defaults to chart appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 1                # >1 needs the kubernetes cache stack (image default) and DNS-based discovery: see clustering below. NOT validated on a cluster.
+
+config:
+  hostname: https://keycloak.example.org     # public URL of Keycloak (KC_HOSTNAME)
+  uiPublicUrl: https://cancellation.example.org   # used for the cancellation-ui client redirect URIs on first import
+  dbUrl: jdbc:postgresql://postgres.example.svc:5432/keycloak   # external PostgreSQL; the database must exist
+  extraEnv: {}
+
+# Secret you create yourself with keys:
+#   KC_DB_USERNAME, KC_DB_PASSWORD, KEYCLOAK_SERVICE_SECRET (secret of the cancellation-service client),
+#   KC_BOOTSTRAP_ADMIN_USERNAME, KC_BOOTSTRAP_ADMIN_PASSWORD (only used on the very first start; change the password and remove the bootstrap user afterwards)
+existingSecret: nira-keycloak
+
+clustering:
+  enabled: false               # true: headless service for JGroups DNS_PING (pods find each other). Required when replicaCount > 1.
+
+service: { type: ClusterIP, port: 80 }
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: { nginx.ingress.kubernetes.io/proxy-buffer-size: 16k }
+  host: keycloak.example.org
+  tls: { enabled: true, secretName: keycloak-tls }
+
+resources:
+  requests: { cpu: 500m, memory: 1Gi }
+  limits: { memory: 1536Mi }
+
+podDisruptionBudget: { enabled: false, minAvailable: 1 }   # enable together with replicaCount > 1
+
+networkPolicy:
+  enabled: true
+  allowedNamespaces: []        # ingress controller namespace and the namespace(s) of the service (token key fetch), e.g. [ingress-nginx, cancellation]
+
+serviceAccount: { create: true, name: "", annotations: {} }
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

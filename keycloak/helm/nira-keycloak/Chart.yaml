@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nira-keycloak
+description: NIRA Keycloak (optimised image with NIRA login theme and realm import). Database is external.
+type: application
+version: 0.1.0
+appVersion: "26.0-1"

@@ -1,0 +1,69 @@
+# NIRA Cancellation Service. Everything environment-specific is set here or with --set / -f; the image is the same in every environment.
+image:
+  repository: ghcr.io/nagarjunakuchi/cancellation-service
+  tag: ""                      # defaults to the chart appVersion; set a real tag or digest for releases
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 2
+
+config:
+  # JDBC URL of the PostgreSQL database that holds the application schema. The database is not part of this chart.
+  dbUrl: jdbc:postgresql://postgres.example.svc:5432/cancellation
+  # Issuer of the Keycloak realm, exactly as it appears in tokens (the public URL).
+  oidcIssuerUri: https://keycloak.example.org/realms/nira
+  # Optional: where the service fetches signing keys, when the public URL is not reachable from the pod (e.g. http://keycloak:8080/realms/nira/protocol/openid-connect/certs).
+  jwkSetUri: ""
+  directoryType: keycloak            # keycloak | static
+  keycloakUrl: https://keycloak.example.org
+  keycloakRealm: nira
+  corsOrigins: https://cancellation.example.org
+  interviewValidityDays: 30          # days a Flag for Interview stays valid
+  # REQUIRED. "none" = the service refuses to start until the real NSIS / notification adapters exist (they do not yet).
+  # "stub" = log-only dummy adapters: acceptable for UAT only, never for real data. The chart will not render until you choose.
+  integrationMode: ""
+  reports:                           # Superset embedding; leave empty to disable
+    supersetUrl: ""
+    dashboards: ""
+  extraEnv: {}                       # more environment variables, name: value
+
+# Secrets are never set in values. Create the Secret yourself (sealed-secrets, external-secrets, vault...) with these keys:
+#   DB_USER, DB_PASSWORD, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET   (+ SUPERSET_USER, SUPERSET_PASSWORD if reports are enabled)
+existingSecret: cancellation-service
+
+persistence:                         # uploaded documents are stored on this volume until an object-store adapter exists
+  enabled: true
+  size: 10Gi
+  storageClass: ""
+  accessMode: ReadWriteMany          # needed while more than one replica is running; use ReadWriteOnce only with replicaCount 1 and no autoscaling
+  existingClaim: ""
+allowEphemeralDocuments: false       # set true to use an emptyDir: uploaded documents are LOST on every restart. Not for production.
+
+service: { type: ClusterIP, port: 80 }
+
+ingress:                             # the UI proxies /api to this service, so this is normally off
+  enabled: false
+  className: ""
+  annotations: { nginx.ingress.kubernetes.io/proxy-body-size: 12m }
+  host: cancellation.example.org
+  path: /api
+  tls: { enabled: true, secretName: cancellation-tls }
+
+resources:                           # a starting guess: tune after load testing
+  requests: { cpu: 250m, memory: 512Mi }
+  limits: { memory: 1Gi }
+
+autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 6, targetCPUUtilizationPercentage: 70 }
+podDisruptionBudget: { enabled: true, minAvailable: 1 }
+
+networkPolicy:
+  enabled: true
+  # Namespaces allowed to reach the service (the UI's namespace, and the ingress controller if ingress.enabled).
+  allowedNamespaces: []              # e.g. [cancellation, ingress-nginx]; empty = allow from the release namespace only
+
+serviceAccount: { create: true, name: "", annotations: {} }
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []

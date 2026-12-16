@@ -1,0 +1,87 @@
+{
+  "realm": "nira",
+  "enabled": true,
+  "displayName": "NIRA Cancellation Services",
+  "loginTheme": "nira",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      {
+        "name": "CAN_STOPLIST_SUBMITTER",
+        "description": "Application role"
+      },
+      {
+        "name": "CAN_LEGAL_OFFICER",
+        "description": "Application role"
+      },
+      {
+        "name": "CAN_LEGAL_SUPERVISOR",
+        "description": "Application role"
+      },
+      {
+        "name": "CAN_DISTRICT_OFFICER",
+        "description": "Application role"
+      },
+      {
+        "name": "CAN_EXECUTIVE_DIRECTOR",
+        "description": "Application role"
+      },
+      {
+        "name": "CAN_ADMIN",
+        "description": "Application role"
+      },
+      {
+        "name": "CAN_AUDITOR",
+        "description": "Application role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "cancellation-ui",
+      "name": "Cancellation UI",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": [
+        "${UI_PUBLIC_URL}/*"
+      ],
+      "webOrigins": [
+        "${UI_PUBLIC_URL}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${UI_PUBLIC_URL}/*"
+      }
+    },
+    {
+      "clientId": "cancellation-service",
+      "name": "Cancellation service (user directory)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_SERVICE_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-cancellation-service",
+      "enabled": true,
+      "serviceAccountClientId": "cancellation-service",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-users",
+          "view-realm"
+        ]
+      }
+    }
+  ]
+}
