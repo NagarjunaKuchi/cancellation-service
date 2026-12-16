@@ -17,7 +17,17 @@ data:
   CORS_ORIGINS: {{ .Values.config.corsOrigins | quote }}
   INTEGRATION_MODE: {{ $mode | quote }}
   INTERVIEW_VALIDITY_DAYS: {{ .Values.config.interviewValidityDays | quote }}
+  STORAGE_TYPE: {{ .Values.storage.type | quote }}
+  {{- if eq .Values.storage.type "s3" }}
+  S3_ENDPOINT: {{ .Values.storage.s3.endpoint | quote }}
+  S3_REGION: {{ .Values.storage.s3.region | quote }}
+  S3_BUCKET: {{ .Values.storage.s3.bucket | quote }}
+  S3_PATH_STYLE: {{ .Values.storage.s3.pathStyle | quote }}
+  S3_ENCRYPTION: {{ .Values.storage.s3.encryption | quote }}
+  S3_KMS_KEY_ID: {{ .Values.storage.s3.kmsKeyId | quote }}
+  {{- else }}
   DOCUMENT_PATH: /data/documents
+  {{- end }}
   {{- with .Values.config.reports.supersetUrl }}
   SUPERSET_URL: {{ . | quote }}
   {{- end }}

@@ -23,7 +23,16 @@ public record CancellationProperties(
     /** mode: stub only for now. A real MOSIP/ID Repo/IDA adapter is not implemented. */
     public record Integration(@DefaultValue("none") String mode) {}
 
-    public record Storage(@DefaultValue("./data/documents") String path) {}
+    /** type: local (default; path) or s3 (any S3-compatible store, e.g. MinIO). */
+    public record Storage(@DefaultValue("local") String type, @DefaultValue("./data/documents") String path, @DefaultValue S3 s3) {}
+
+    /**
+     * One bucket for all documents. encryption: NONE | SSE_S3 | SSE_KMS (server-side; the store encrypts and decrypts).
+     * createBucket is for dev only: production buckets are created by the platform with their own retention and lifecycle rules.
+     */
+    public record S3(String endpoint, @DefaultValue("us-east-1") String region, @DefaultValue("cancellation-documents") String bucket,
+                     String accessKey, String secretKey, @DefaultValue("true") boolean pathStyle,
+                     @DefaultValue("SSE_S3") String encryption, String kmsKeyId, @DefaultValue("false") boolean createBucket) {}
 
     public record Outbox(@DefaultValue("8") int maxAttempts, @DefaultValue("5000") long pollMillis) {}
 

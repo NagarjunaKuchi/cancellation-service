@@ -1,7 +1,7 @@
-{{- if and (not .Values.persistence.enabled) (not .Values.allowEphemeralDocuments) }}
+{{- if and (eq .Values.storage.type "local") (not .Values.persistence.enabled) (not .Values.allowEphemeralDocuments) }}
 {{- fail "persistence.enabled is false: uploaded documents would be lost on restart. Enable persistence, or set allowEphemeralDocuments=true for a throw-away environment." }}
 {{- end }}
-{{- if and .Values.persistence.enabled (eq .Values.persistence.accessMode "ReadWriteOnce") (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) }}
+{{- if and (eq .Values.storage.type "local") .Values.persistence.enabled (eq .Values.persistence.accessMode "ReadWriteOnce") (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) }}
 {{- fail "persistence.accessMode ReadWriteOnce cannot be shared by several replicas: use ReadWriteMany, or set replicaCount=1 and autoscaling.enabled=false" }}
 {{- end }}
 apiVersion: apps/v1
@@ -45,15 +45,19 @@ spec:
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
+            {{- if eq .Values.storage.type "local" }}
             - { name: documents, mountPath: /data/documents }
+            {{- end }}
       volumes:
         - { name: tmp, emptyDir: {} }
+        {{- if eq .Values.storage.type "local" }}
         - name: documents
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim: { claimName: {{ default (printf "%s-documents" (include "cs.fullname" .)) .Values.persistence.existingClaim }} }
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}
       {{- end }}

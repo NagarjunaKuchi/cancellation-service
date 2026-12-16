@@ -31,6 +31,7 @@ class DocumentServiceImpl implements DocumentService {
     private final ReferenceDataService refs;
     private final CaseAccessPolicy access;
     private final Clock clock;
+    private static final String STAGED_PREFIX = "staged/";
 
     @Override
     @Transactional
@@ -62,7 +63,7 @@ class DocumentServiceImpl implements DocumentService {
         if (!signatureOk) throw ApiException.invalid("FILE_TYPE", "The file content does not match its type");
 
         UUID id = UUID.randomUUID();
-        String key = id.toString().substring(0, 2) + "/" + id;
+        String key = STAGED_PREFIX + id;     // moved to cases/<case uuid>/<document uuid> when the case exists
         MessageDigest md;
         try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
         try (InputStream digesting = new DigestInputStream(in, md)) { store.put(key, digesting); }
@@ -111,7 +112,15 @@ class DocumentServiceImpl implements DocumentService {
         Set<UUID> wanted = new HashSet<>(ids);
         List<DocumentEntity> found = documents.findByIdInAndState(wanted, DocumentEntity.STAGED);
         if (found.size() != wanted.size()) throw ApiException.invalid("DOCUMENT_NOT_AVAILABLE", "One or more documents were not found or are already attached");
-        found.forEach(d -> { d.setState(DocumentEntity.ATTACHED); d.setCaseId(caseId); d.setStageSeq(eventSeq); });
+        for (DocumentEntity d : found) {
+            if (d.getObjectKey().startsWith(STAGED_PREFIX)) {
+                String finalKey = "cases/" + caseId + "/" + d.getId();
+                try { store.move(d.getObjectKey(), finalKey); }
+                catch (IOException e) { throw new UncheckedIOException("Could not file the document under its case", e); }
+                d.setObjectKey(finalKey);
+            }
+            d.setState(DocumentEntity.ATTACHED); d.setCaseId(caseId); d.setStageSeq(eventSeq);
+        }
     }
 
     @Override

@@ -79,7 +79,7 @@ class WorkflowIT {
     @org.springframework.beans.factory.annotation.Value("${cancellation.timers.interview-validity-days}") int interviewDays;
     @MockitoBean JwtDecoder jwtDecoder;
     @Autowired CaseService cases; @Autowired ActionService engine; @Autowired QueueService queueSvc; @Autowired ReferenceDataService refs;
-    @Autowired TimerService timers; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc;
+    @Autowired TimerService timers; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
 
     static final Actor SUB = new Actor("sub-1", "Submitter", Set.of("STOPLIST_SUBMITTER"));
     static final Actor LO1 = new Actor("lo-1", "Legal One", Set.of("LEGAL_OFFICER"));
@@ -92,8 +92,9 @@ class WorkflowIT {
 
     UUID stagedDoc(String code) {
         UUID id = UUID.randomUUID();
+        try { store.put("staged/" + id, new java.io.ByteArrayInputStream("%PDF-test".getBytes())); } catch (java.io.IOException e) { throw new RuntimeException(e); }
         jdbc.sql("INSERT INTO cs_document(id, doc_type, file_name, content_type, size_bytes, object_key, checksum_sha256, uploaded_by) VALUES (:id,:t,'x.pdf','application/pdf',1,:k,:s,'sub-1')")
-                .param("id", id).param("t", code).param("k", "k/" + id).param("s", "0".repeat(64)).update();
+                .param("id", id).param("t", code).param("k", "staged/" + id).param("s", "0".repeat(64)).update();
         return id;
     }
     List<UUID> docsFor(String stage) { return refs.mandatoryDocuments(stage, "NIN").stream().map(this::stagedDoc).toList(); }
@@ -311,5 +312,16 @@ class WorkflowIT {
         assertTrue(queueSvc.statuses(lo, "REVIEW").contains("UNDER_REVIEW"));
         expect(() -> queueSvc.statuses(SUB, "REVIEW"));
         assertTrue(queueSvc.statuses(new Actor("sup-1", "S", Set.of("LEGAL_SUPERVISOR")), "ALL").size() > 5, "an unrestricted queue lists every status");
+    }
+
+    @Test @Order(97)
+    void documentsAreFiledUnderTheirCaseWhenTheCaseIsCreated() {
+        CaseEntity c = newCase();
+        var keys = jdbc.sql("select object_key from cs_document where case_id = :c").param("c", c.getId()).query(String.class).list();
+        assertFalse(keys.isEmpty(), "the case has documents");
+        keys.forEach(k -> assertTrue(k.startsWith("cases/" + c.getId() + "/"), "key " + k));
+        keys.forEach(k -> assertFalse(k.contains(c.getIdValue()) || k.contains(c.getApplicationId()), "no identifier in the key"));
+        keys.forEach(k -> assertDoesNotThrow(() -> store.get(k).close(), "the object exists at its final key"));
+        assertEquals(0, jdbc.sql("select count(*) from cs_document where case_id = :c and object_key like 'staged/%'").param("c", c.getId()).query(Integer.class).single());
     }
 }

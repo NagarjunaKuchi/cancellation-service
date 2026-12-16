@@ -28,10 +28,22 @@ config:
   extraEnv: {}                       # more environment variables, name: value
 
 # Secrets are never set in values. Create the Secret yourself (sealed-secrets, external-secrets, vault...) with these keys:
-#   DB_USER, DB_PASSWORD, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET   (+ SUPERSET_USER, SUPERSET_PASSWORD if reports are enabled)
+#   DB_USER, DB_PASSWORD, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET   (+ S3_ACCESS_KEY, S3_SECRET_KEY for storage.type=s3; SUPERSET_USER, SUPERSET_PASSWORD if reports are enabled)
 existingSecret: cancellation-service
 
-persistence:                         # uploaded documents are stored on this volume until an object-store adapter exists
+storage:
+  type: s3                           # s3 (MinIO or AWS S3; recommended) | local (a volume, see persistence below)
+  s3:
+    endpoint: https://minio.example.org     # empty for AWS
+    region: us-east-1
+    bucket: cancellation-documents          # one bucket for all documents; create it with its retention/lifecycle rules (the service does not)
+    pathStyle: true                         # true for MinIO
+    encryption: SSE_S3                      # NONE | SSE_S3 | SSE_KMS (server-side; the store must have encryption/KMS enabled)
+    kmsKeyId: ""
+    # Credentials: S3_ACCESS_KEY and S3_SECRET_KEY go in the Secret (or leave them out to use an IAM role on AWS).
+    # Suggested bucket rules: expire objects under "staged/" after 7 days (uploads never attached to a case); keep "cases/" per the retention decision.
+
+persistence:                         # only used when storage.type=local
   enabled: true
   size: 10Gi
   storageClass: ""
