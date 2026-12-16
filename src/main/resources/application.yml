@@ -76,6 +76,8 @@ cancellation:
     client-secret: ${KEYCLOAK_CLIENT_SECRET:}
   integration:
     mode: ${INTEGRATION_MODE:none}    # stub = log only (dev/test). Real adapters are not implemented yet.
+  timers:
+    interview-validity-days: ${INTERVIEW_VALIDITY_DAYS:30}   # how long a Flag for Interview stays valid before it moves to Notice
   storage:
     path: ${DOCUMENT_PATH:./data/documents}
   outbox:

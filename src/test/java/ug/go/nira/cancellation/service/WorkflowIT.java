@@ -76,6 +76,7 @@ class WorkflowIT {
         @Bean Gateways.Notifier notifier() { return (ch, to, subj, body) -> SENT.add("NOTIFY:" + ch); }
     }
 
+    @org.springframework.beans.factory.annotation.Value("${cancellation.timers.interview-validity-days}") int interviewDays;
     @MockitoBean JwtDecoder jwtDecoder;
     @Autowired CaseService cases; @Autowired ActionService engine; @Autowired QueueService queueSvc; @Autowired ReferenceDataService refs;
     @Autowired TimerService timers; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc;
@@ -284,4 +285,12 @@ class WorkflowIT {
         assertTrue(e.details().stream().anyMatch(d -> d.startsWith("contactEmail:")), e.details().toString());
     }
     String firstCode(String type) { return jdbc.sql("SELECT code FROM cs_ref_data WHERE type=:t AND active ORDER BY sort_order, code LIMIT 1").param("t", type).query(String.class).single(); }
+
+    @Test @Order(99)
+    void interviewFlagIsValidForTheConfiguredNumberOfDays() {
+        CaseEntity c = newCase();
+        c = act(c, ownerOf(c), "FLAG_INTERVIEW", "please attend", Map.of("interviewReason", "VERIFICATION_OF_CITIZENSHIP_STATUS"), List.of());
+        long days = java.time.Duration.between(java.time.OffsetDateTime.now(), reload(c).getStageDueAt()).toHours() / 24;
+        assertTrue(days == interviewDays || days == interviewDays - 1, "due in " + days + " days, expected " + interviewDays);
+    }
 }

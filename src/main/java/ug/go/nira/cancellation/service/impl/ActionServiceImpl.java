@@ -32,6 +32,9 @@ import ug.go.nira.cancellation.workflow.WorkflowValidator;
 class ActionServiceImpl implements ActionService {
     private static final String OPEN = "OPEN", CLOSED = "CLOSED";
 
+    /** How long an interview flag stays valid. Set in application.yml (cancellation.timers.interview-validity-days); overrides the workflow's stage timer. */
+    @org.springframework.beans.factory.annotation.Value("${cancellation.timers.interview-validity-days:30}")
+    private int interviewValidityDays;
     private final CaseRepository cases;
     private final StageRecordRepository stages;
     private final WorkflowService workflows;
@@ -148,7 +151,7 @@ class ActionServiceImpl implements ActionService {
         }
         if (a.opens() != null) {
             Stage st = wf.stage(a.opens());
-            OffsetDateTime due = st.timer() == null ? null : now.plusDays(st.timer().days());
+            OffsetDateTime due = st.timer() == null ? null : now.plusDays("INTERVIEW".equals(st.code()) ? Math.max(1, interviewValidityDays) : st.timer().days());
             addStage(c.getId(), a.opens(), OPEN, holder, st.unitType(), unitCode, actor.id(), now, due, null, comment, stageData);
             if (st.unitType() != null && unitCode != null) attrs.put(st.unitType().toLowerCase(Locale.ROOT), unitCode);
         }
