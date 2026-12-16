@@ -62,6 +62,7 @@ class CaseServiceImpl implements CaseService {
 
         Gateways.IdentityInfo info = identity.lookup(idType, idValue);
         if (!info.exists()) throw ApiException.invalid("ID_NOT_FOUND", "No such " + idType + " in the national register");
+        if ("DECEASED".equals(info.status())) throw ApiException.invalid("ID_DECEASED", "The " + idType + " is registered to a deceased person");
         if (r.dateOfBirth() != null && info.dateOfBirth() != null && !r.dateOfBirth().equals(info.dateOfBirth()) && refs.flag("DOB_MISMATCH_BLOCKS", false))
             throw ApiException.invalid("DOB_MISMATCH", "The date of birth does not match the register");
 

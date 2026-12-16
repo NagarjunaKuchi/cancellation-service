@@ -63,6 +63,7 @@ class WorkflowIT {
                 public Optional<DirUser> find(String id) { return us.stream().filter(u -> u.id().equals(id)).findFirst().map(u -> new DirUser(u.id(), u.name(), u.unit())); }
             };
         }
+        @Bean Gateways.IdentityRegistry idr() { return v -> v.startsWith("MISSING") ? Optional.empty() : Optional.of(new Gateways.IdentityRecord("NIN", v, "ACTIVE", null)); }
         @Bean Gateways.IdentityLookup idl() { return (t, v) -> new Gateways.IdentityInfo(!v.startsWith("MISSING"), null, "ACTIVE"); }
         @Bean Gateways.IdLifecycle life() {
             return new Gateways.IdLifecycle() {

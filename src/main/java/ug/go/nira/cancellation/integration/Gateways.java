@@ -5,6 +5,12 @@ public interface Gateways {
 
     record IdentityInfo(boolean exists, java.time.LocalDate dateOfBirth, String status) {}
 
+    /** What the national ID register says about an identifier. {@code status} is ACTIVE or DECEASED (others pass through). */
+    record IdentityRecord(String idType, String idValue, String status, java.time.LocalDate dateOfBirth) {}
+
+    /** Reads the national ID register. Empty when the identifier is not registered. The value is already trimmed and upper-cased. */
+    interface IdentityRegistry { java.util.Optional<IdentityRecord> find(String idValue); }
+
     /** Looks up a NIN/AIN in the national ID system. */
     interface IdentityLookup { IdentityInfo lookup(String idType, String idValue); }
 

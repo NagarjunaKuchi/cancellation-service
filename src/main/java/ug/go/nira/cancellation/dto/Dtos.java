@@ -29,6 +29,11 @@ public final class Dtos {
 
     // ---- responses
     public record Me(String id, String name, Set<String> roles) {}
+    /** Checks a NIN/AIN before a stop-listing is submitted. */
+    public record IdValidationRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 50) @jakarta.validation.constraints.Pattern(regexp = "\\s*[A-Za-z0-9]+\\s*") String idValue,
+                                      LocalDate dateOfBirth) {}
+    /** status is VALID, NOT_FOUND or DECEASED; idType is set when VALID. */
+    public record IdValidationResult(String status, String idType, String message) {}
     public record CaseOutcome(String applicationId, String status, long version) {}
     public record CaseListItem(String applicationId, String idType, String idValueMasked, String status, String reasonCode,
                                String assignedToName, OffsetDateTime createdAt, OffsetDateTime stageDueAt) {}

@@ -75,4 +75,25 @@ class ApiSecurityIT {
         mvc.perform(get("/api/v1/documents/not-a-uuid/content").with(admin)).andExpect(status().isBadRequest());
         mvc.perform(post("/api/v1/admin/workflow/abc/publish").with(admin)).andExpect(status().isBadRequest());
     }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor as(String kcRole) {
+        return jwt().jwt(j -> j.subject("u-" + kcRole).claim("realm_access", Map.of("roles", List.of(kcRole)))).authorities(new SimpleGrantedAuthority("ROLE_" + kcRole));
+    }
+
+    @Test void idValidationAnswersValidNotFoundAndDeceasedForSubmittingRolesOnly() throws Exception {
+        var lo = as("CAN_LEGAL_OFFICER");
+        mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{\"idValue\":\" cm941864868 \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("VALID")).andExpect(jsonPath("$.idType").value("NIN"));
+        mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{\"idValue\":\"A12345678\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.idType").value("AIN"));
+        mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{\"idValue\":\"MISSING01\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("NOT_FOUND")).andExpect(jsonPath("$.idType").doesNotExist());
+        mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{\"idValue\":\"DECEASED01\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DECEASED"));
+        mvc.perform(post("/api/v1/ids/validate").with(as("CAN_STOPLIST_SUBMITTER")).contentType("application/json").content("{\"idValue\":\"CM1\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/ids/validate").with(as("CAN_AUDITOR")).contentType("application/json").content("{\"idValue\":\"CM1\"}")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{\"idValue\":\"bad value!\"}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/ids/validate").contentType("application/json").content("{\"idValue\":\"CM1\"}")).andExpect(status().isUnauthorized());
+    }
 }

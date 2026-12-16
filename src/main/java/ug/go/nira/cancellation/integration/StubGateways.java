@@ -16,8 +16,20 @@ import org.springframework.context.annotation.Configuration;
 class StubGateways {
     private static final Logger log = LoggerFactory.getLogger("integration.stub");
 
-    @Bean Gateways.IdentityLookup identityLookup() {
-        return (t, v) -> { log.warn("STUB identity lookup {} ***{}", t, v.length() > 3 ? v.substring(v.length() - 3) : "***"); return new Gateways.IdentityInfo(true, null, "ACTIVE"); };
+    /**
+     * Dummy register. Rules, so the screens can be tried without the real system:
+     * a value starting MISSING is not registered, DECEASED is a deceased person, anything else is active;
+     * a value starting with A is an AIN, anything else a NIN. Nothing here comes from NSIS.
+     */
+    @Bean Gateways.IdentityRegistry identityRegistry() {
+        return v -> {
+            log.warn("STUB identity register lookup ***{}", v.length() > 3 ? v.substring(v.length() - 3) : "***");
+            if (v.startsWith("MISSING")) return java.util.Optional.empty();
+            return java.util.Optional.of(new Gateways.IdentityRecord(v.startsWith("A") ? "AIN" : "NIN", v, v.startsWith("DECEASED") ? "DECEASED" : "ACTIVE", null));
+        };
+    }
+    @Bean Gateways.IdentityLookup identityLookup(Gateways.IdentityRegistry registry) {
+        return (t, v) -> registry.find(v).map(r -> new Gateways.IdentityInfo(true, r.dateOfBirth(), r.status())).orElse(new Gateways.IdentityInfo(false, null, null));
     }
     @Bean Gateways.IdLifecycle idLifecycle() {
         return new Gateways.IdLifecycle() {

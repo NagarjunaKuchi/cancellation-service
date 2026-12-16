@@ -1756,6 +1756,298 @@
       "description": "",
       "item": [
         {
+          "name": "Validate NIN/AIN (stub register)",
+          "item": [
+            {
+              "name": "POST /ids/validate - registered NIN",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('VALID with idType', () => { pm.response.to.have.status(200); const j = pm.response.json(); pm.expect(j.status).to.eql('VALID'); pm.expect(j.idType).to.eql('NIN'); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"idValue\": \"CM123456789\"}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/ids/validate",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ids",
+                    "validate"
+                  ],
+                  "query": []
+                },
+                "description": "Stub register: any value is registered unless it starts MISSING or DECEASED; a leading A means AIN.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_submitter}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST /ids/validate - not registered",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('NOT_FOUND', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('NOT_FOUND'); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"idValue\": \"MISSING01\"}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/ids/validate",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ids",
+                    "validate"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_submitter}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST /ids/validate - deceased",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('DECEASED', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('DECEASED'); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"idValue\": \"DECEASED01\"}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/ids/validate",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ids",
+                    "validate"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_submitter}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST /ids/validate - malformed value (expect 400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"idValue\": \"bad value!\"}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/ids/validate",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ids",
+                    "validate"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_submitter}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST /ids/validate - auditor cannot (expect 403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"idValue\": \"CM123456789\"}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/ids/validate",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ids",
+                    "validate"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_auditor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST /ids/validate - without token (expect 401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"idValue\": \"CM123456789\"}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/ids/validate",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ids",
+                    "validate"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            }
+          ]
+        },
+        {
           "name": "Submission - validation and safety checks",
           "description": "",
           "item": [
