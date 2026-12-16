@@ -75,7 +75,13 @@ cancellation:
     client-id: ${KEYCLOAK_CLIENT_ID:}
     client-secret: ${KEYCLOAK_CLIENT_SECRET:}
   integration:
+    notifier: ${NOTIFIER:}                  # stub | mosip (blank follows mode)
     mode: ${INTEGRATION_MODE:none}    # stub = log only (dev/test). Real adapters are not implemented yet.
+  notification:                                   # used when notifier=mosip
+    base-url: ${NOTIFY_BASE_URL:}
+    token-url: ${NOTIFY_TOKEN_URL:}
+    client-id: ${NOTIFY_CLIENT_ID:}
+    client-secret: ${NOTIFY_CLIENT_SECRET:}
   timers:
     interview-validity-days: ${INTERVIEW_VALIDITY_DAYS:30}   # how long a Flag for Interview stays valid before it moves to Notice
   storage:

@@ -12,3 +12,8 @@ Prerequisites (not part of the chart): PostgreSQL database `cancellation`; Keycl
 Validated: `helm lint`, `helm template`, and the image under a read-only root filesystem. Not validated: install on a cluster, RWX volume behaviour, HPA, NetworkPolicy enforcement.
 
 Documents: one bucket, keys `staged/<uuid>` until the case exists, then `cases/<case uuid>/<document uuid>`. No identifier or file name is ever in a key; names stay in the database with a SHA-256 per document. Encryption is server-side (`storage.s3.encryption`): the bucket's store must have it enabled (on MinIO that needs a KMS). Create the bucket with your retention rules and an expiry on `staged/`.
+
+## Notifications
+`config.notifier=mosip` sends SMS and e-mail through MOSIP's `kernel-notification-service` (`POST /sms/send`, `POST /email/send`); set `config.notification.baseUrl` (and `tokenUrl` plus `NOTIFY_CLIENT_ID`/`NOTIFY_CLIENT_SECRET` in the Secret if it needs a token). Blank follows `integrationMode`. Identity/NSIS adapters are still stubs, so `integrationMode` stays `stub` (UAT only) until those exist; the notifier can be real while they are not.
+The notification service reports problems inside a 200 answer; the adapter treats those as failures and the outbox retries. A success means the request was accepted, not that the message was delivered.
+Unverified: NIRA's authentication scheme for that service (bearer token assumed), the role the service account needs, and the request id/version values.

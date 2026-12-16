@@ -16,6 +16,11 @@ data:
   KEYCLOAK_REALM: {{ .Values.config.keycloakRealm | quote }}
   CORS_ORIGINS: {{ .Values.config.corsOrigins | quote }}
   INTEGRATION_MODE: {{ $mode | quote }}
+  NOTIFIER: {{ .Values.config.notifier | quote }}
+  {{- if eq .Values.config.notifier "mosip" }}
+  NOTIFY_BASE_URL: {{ required "config.notification.baseUrl is required when config.notifier=mosip" .Values.config.notification.baseUrl | quote }}
+  NOTIFY_TOKEN_URL: {{ .Values.config.notification.tokenUrl | quote }}
+  {{- end }}
   INTERVIEW_VALIDITY_DAYS: {{ .Values.config.interviewValidityDays | quote }}
   STORAGE_TYPE: {{ .Values.storage.type | quote }}
   {{- if eq .Values.storage.type "s3" }}

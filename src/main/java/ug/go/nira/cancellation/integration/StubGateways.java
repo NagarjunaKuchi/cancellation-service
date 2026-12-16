@@ -47,7 +47,4 @@ class StubGateways {
             public void sendStatus(String t, String v, String a, String s) { log.warn("STUB status app={} status={}", a, s); }
         };
     }
-    @Bean Gateways.Notifier notifier() {
-        return (ch, to, subj, body) -> log.warn("STUB notify channel={} (recipient and body not logged)", ch);
-    }
 }
