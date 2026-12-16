@@ -17,4 +17,7 @@ class IdentityController {
     /** POST, not GET, so the identifier stays out of URLs and access logs. */
     @PostMapping("/validate")
     IdValidationResult validate(@CurrentActor Actor actor, @Valid @RequestBody IdValidationRequest body) { return identity.validate(actor, body); }
+
+    @GetMapping("/by-case/{applicationId}")
+    IdDetails details(@CurrentActor Actor actor, @PathVariable String applicationId) { return identity.details(actor, applicationId); }
 }

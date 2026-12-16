@@ -29,6 +29,10 @@ public final class Dtos {
 
     // ---- responses
     public record Me(String id, String name, Set<String> roles) {}
+    /** What the national register holds for the person on a case (ID Details screen). Documents are names only. */
+    public record IdDetails(String idType, String idValue, String surname, String givenName, String otherName, String registrationType, String gender,
+                            String maritalStatus, String nationality, LocalDate dateOfBirth, String country, String district, String county,
+                            String subCounty, String parish, String village, String address, List<String> documents) {}
     /** Checks a NIN/AIN before a stop-listing is submitted. */
     public record IdValidationRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 50) @jakarta.validation.constraints.Pattern(regexp = "\\s*[A-Za-z0-9]+\\s*") String idValue,
                                       LocalDate dateOfBirth) {}

@@ -22,10 +22,18 @@ class StubGateways {
      * a value starting with A is an AIN, anything else a NIN. Nothing here comes from NSIS.
      */
     @Bean Gateways.IdentityRegistry identityRegistry() {
-        return v -> {
-            log.warn("STUB identity register lookup ***{}", v.length() > 3 ? v.substring(v.length() - 3) : "***");
-            if (v.startsWith("MISSING")) return java.util.Optional.empty();
-            return java.util.Optional.of(new Gateways.IdentityRecord(v.startsWith("A") ? "AIN" : "NIN", v, v.startsWith("DECEASED") ? "DECEASED" : "ACTIVE", null));
+        return new Gateways.IdentityRegistry() {
+            public java.util.Optional<Gateways.IdentityRecord> find(String v) {
+                log.warn("STUB identity register lookup ***{}", v.length() > 3 ? v.substring(v.length() - 3) : "***");
+                if (v.startsWith("MISSING")) return java.util.Optional.empty();
+                return java.util.Optional.of(new Gateways.IdentityRecord(v.startsWith("A") ? "AIN" : "NIN", v, v.startsWith("DECEASED") ? "DECEASED" : "ACTIVE", null));
+            }
+            /** One fixed dummy person for every identifier; only the identifier and its type vary. */
+            public java.util.Optional<Gateways.IdentityProfile> profile(String v) {
+                return find(v).map(r -> new Gateways.IdentityProfile(r.idType(), v, "Davis", "James", "James", "By Birth", "M", "Single", "Ugandan",
+                        java.time.LocalDate.of(1990, 8, 12), "Uganda", "Kampala", "Rubaga", "Nsambya", "Bhudas", "Bagia", "Flat 01, Elgon Terrace",
+                        java.util.List.of("Proof of Registration", "Passport Copy", "LC1 Letter", "Copy Physical ID Card")));
+            }
         };
     }
     @Bean Gateways.IdentityLookup identityLookup(Gateways.IdentityRegistry registry) {

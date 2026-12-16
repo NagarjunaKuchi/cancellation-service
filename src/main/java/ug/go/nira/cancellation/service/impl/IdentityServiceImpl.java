@@ -15,6 +15,8 @@ import ug.go.nira.cancellation.service.WorkflowService;
 class IdentityServiceImpl implements IdentityService {
     private final Gateways.IdentityRegistry registry;
     private final WorkflowService workflows;
+    private final ug.go.nira.cancellation.repository.CaseRepository cases;
+    private final ug.go.nira.cancellation.service.CaseAccessPolicy access;
 
     @Override
     public IdValidationResult validate(Actor actor, IdValidationRequest r) {
@@ -24,5 +26,14 @@ class IdentityServiceImpl implements IdentityService {
         if (found.isEmpty()) return new IdValidationResult("NOT_FOUND", null, "NIN/ AIN is not present in the system");
         if ("DECEASED".equals(found.get().status())) return new IdValidationResult("DECEASED", found.get().idType(), "NIN/ AIN is present, but the person is deceased");
         return new IdValidationResult("VALID", found.get().idType(), "NIN/ AIN is valid");
+    }
+
+    @Override
+    public IdDetails details(Actor actor, String applicationId) {
+        var c = cases.findByApplicationId(applicationId).orElseThrow(() -> ApiException.notFound("Case"));
+        access.requireView(actor, c);
+        return registry.profile(c.getIdValue()).map(p -> new IdDetails(p.idType(), p.idValue(), p.surname(), p.givenName(), p.otherName(), p.registrationType(),
+                p.gender(), p.maritalStatus(), p.nationality(), p.dateOfBirth(), p.country(), p.district(), p.county(), p.subCounty(), p.parish(), p.village(),
+                p.address(), p.documents())).orElseThrow(() -> ApiException.notFound("Register entry"));
     }
 }

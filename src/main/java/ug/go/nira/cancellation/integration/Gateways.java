@@ -9,7 +9,17 @@ public interface Gateways {
     record IdentityRecord(String idType, String idValue, String status, java.time.LocalDate dateOfBirth) {}
 
     /** Reads the national ID register. Empty when the identifier is not registered. The value is already trimmed and upper-cased. */
-    interface IdentityRegistry { java.util.Optional<IdentityRecord> find(String idValue); }
+    interface IdentityRegistry {
+        java.util.Optional<IdentityRecord> find(String idValue);
+        /** Full register entry for the ID Details screen. Adapters that cannot supply it return empty. */
+        default java.util.Optional<IdentityProfile> profile(String idValue) { return java.util.Optional.empty(); }
+    }
+
+    /** Personal details, place of residence and the documents held for a person in the register. */
+    record IdentityProfile(String idType, String idValue, String surname, String givenName, String otherName, String registrationType, String gender,
+                           String maritalStatus, String nationality, java.time.LocalDate dateOfBirth,
+                           String country, String district, String county, String subCounty, String parish, String village, String address,
+                           java.util.List<String> documents) {}
 
     /** Looks up a NIN/AIN in the national ID system. */
     interface IdentityLookup { IdentityInfo lookup(String idType, String idValue); }

@@ -96,4 +96,9 @@ class ApiSecurityIT {
         mvc.perform(post("/api/v1/ids/validate").with(lo).contentType("application/json").content("{}")).andExpect(status().isBadRequest());
         mvc.perform(post("/api/v1/ids/validate").contentType("application/json").content("{\"idValue\":\"CM1\"}")).andExpect(status().isUnauthorized());
     }
+
+    @Test void idDetailsRequireLoginAndAKnownCase() throws Exception {
+        mvc.perform(get("/api/v1/ids/by-case/CSP-0000-000000000")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/ids/by-case/CSP-0000-000000000").with(as("CAN_LEGAL_OFFICER"))).andExpect(status().isNotFound());
+    }
 }
