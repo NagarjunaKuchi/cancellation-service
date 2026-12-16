@@ -4,7 +4,7 @@ Statistics only. Dashboards read the `v_rpt_*` views through the read-only `supe
 
 | File | Purpose |
 |---|---|
-| `Dockerfile` | Superset + PostgreSQL driver. Production tag e.g. `ghcr.io/nagarjunakuchi/nira-superset:4.1.2-1` (built by `.github/workflows/images.yml`). |
+| `Dockerfile` | Superset + PostgreSQL driver. Production tag e.g. `ghcr.io/nagarjunakuchi/cancellation-superset:4.1.2-1` (built by `.github/workflows/images.yml`). |
 | `helm/values-production.yaml` | Values for the **official Apache Superset chart 0.14.3** (Superset 4.1.2). Production config is in `configOverrides`. |
 | `provision_dashboards.py` | Creates the "Cancellation - Overview" dashboard (11 charts) through Superset's API, enables embedding, prints `EMBEDDED_ID=...`. Safe to re-run. |
 

@@ -19,11 +19,12 @@ jobs:
   images:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { name: cancellation-service, context: . }
           - { name: nira-keycloak, context: keycloak }
-          - { name: nira-superset, context: superset }
+          - { name: cancellation-superset, context: superset }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
