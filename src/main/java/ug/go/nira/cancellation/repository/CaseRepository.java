@@ -9,6 +9,10 @@ import ug.go.nira.cancellation.domain.CaseEntity;
 
 public interface CaseRepository extends JpaRepository<CaseEntity, UUID>, JpaSpecificationExecutor<CaseEntity> {
     Optional<CaseEntity> findByApplicationId(String applicationId);
+
+    /** Open cases that are waiting for an officer of their role (nobody was active when they arrived). */
+    @Query("select c.id from CaseEntity c where c.assignedToId is null and c.assignedToRole is not null and c.closedAt is null order by c.updatedAt")
+    List<UUID> findWaitingForAssignment(Pageable page);
     Optional<CaseEntity> findByIdempotencyKey(String key);
 
     /** Row lock for the duration of the transaction: every state change starts here. */

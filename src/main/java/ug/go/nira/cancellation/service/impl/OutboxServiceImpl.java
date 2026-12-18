@@ -90,6 +90,7 @@ class OutboxServiceImpl implements OutboxService {
                     case "SET_STOPLISTED" -> lifecycle.setStopListed(c.getIdType(), c.getIdValue(), app);
                     case "DEACTIVATE_ID" -> lifecycle.deactivate(c.getIdType(), c.getIdValue(), app);
                     case "REACTIVATE_ID" -> lifecycle.reactivate(c.getIdType(), c.getIdValue(), app);
+                    case "CLEAR_STOPLIST" -> lifecycle.clearStopList(c.getIdType(), c.getIdValue(), app);
                     case "SEND_STATUS_MA" -> lifecycle.sendStatus(c.getIdType(), c.getIdValue(), app, String.valueOf(p.get("status")));
                     default -> throw new IllegalStateException("Unknown hook " + p.get("hook"));
                 }

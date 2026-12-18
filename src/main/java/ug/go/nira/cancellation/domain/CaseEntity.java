@@ -44,6 +44,7 @@ public class CaseEntity {
     @Version private Long version;
     private OffsetDateTime createdAt;
     private String createdBy;
+    private String createdByName;
     private OffsetDateTime updatedAt;
     private String updatedBy;
 

@@ -93,12 +93,12 @@ class CaseServiceImpl implements CaseService {
         c.setContactPhone(r.contactPhone());
         c.setIdempotencyKey(idempotencyKey);
         c.setAttrs(Json.write(Map.of("tncVersion", refs.setting("TNC_VERSION", "unversioned"))));
-        c.setCreatedAt(now); c.setCreatedBy(actor.id()); c.setUpdatedAt(now);
+        c.setCreatedAt(now); c.setCreatedBy(actor.id()); c.setCreatedByName(actor.name()); c.setUpdatedAt(now);
 
         AssignmentService.Assigned who = assignments.resolve(wf, in.assignee(), null, actor.id(), Map.of());
         if (who != null) {
-            c.setAssignedToId(who.id()); c.setAssignedToName(who.name()); c.setAssignedToRole(who.role()); c.setAssignedAt(now);
-            if (AssignmentService.OWNER_ROLE.equals(who.role())) { c.setOwnerId(who.id()); c.setOwnerName(who.name()); c.setOwnerRole(who.role()); }
+            c.setAssignedToId(who.id()); c.setAssignedToName(who.name()); c.setAssignedToRole(who.role()); c.setAssignedAt(who.id() == null ? null : now);
+            if (who.id() != null && AssignmentService.OWNER_ROLE.equals(who.role())) { c.setOwnerId(who.id()); c.setOwnerName(who.name()); c.setOwnerRole(who.role()); }
         }
         c = cases.saveAndFlush(c);
 

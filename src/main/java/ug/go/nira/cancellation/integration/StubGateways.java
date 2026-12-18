@@ -44,6 +44,7 @@ class StubGateways {
             public void setStopListed(String t, String v, String a) { log.warn("STUB set-stoplisted app={}", a); }
             public void deactivate(String t, String v, String a) { log.warn("STUB deactivate app={}", a); }
             public void reactivate(String t, String v, String a) { log.warn("STUB reactivate app={}", a); }
+            public void clearStopList(String t, String v, String a) { log.warn("STUB clear-stoplist app={}", a); }
             public void sendStatus(String t, String v, String a, String s) { log.warn("STUB status app={} status={}", a, s); }
         };
     }

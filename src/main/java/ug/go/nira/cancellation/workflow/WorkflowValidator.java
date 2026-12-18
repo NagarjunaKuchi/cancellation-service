@@ -6,7 +6,7 @@ import ug.go.nira.cancellation.workflow.WorkflowDef.*;
 /** Static validation run before a workflow definition can be published. Pure; no I/O. */
 public final class WorkflowValidator {
 
-    public static final Set<String> HOOKS = Set.of("SET_STOPLISTED", "SEND_STATUS_MA", "DEACTIVATE_ID", "REACTIVATE_ID");
+    public static final Set<String> HOOKS = Set.of("SET_STOPLISTED", "SEND_STATUS_MA", "DEACTIVATE_ID", "REACTIVATE_ID", "CLEAR_STOPLIST");
     public static final Set<String> STRATEGIES = Set.of("ROUND_ROBIN", "LEGAL_OWNER", "KEEP");
     public static final Set<String> FIELD_TYPES = Set.of("text", "longtext", "date", "boolean", "ref", "number");
     public static final Set<String> GUARD_TYPES = Set.of("stageData", "caseField");

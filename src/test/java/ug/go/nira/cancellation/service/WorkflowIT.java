@@ -47,6 +47,8 @@ class WorkflowIT {
         r.add("cancellation.storage.path", () -> System.getProperty("java.io.tmpdir") + "/cs-it-docs");
     }
 
+    /** Users treated as inactive (not returned by the directory), to exercise the no-officer and leaver cases. */
+    static final Set<String> OFF = java.util.concurrent.ConcurrentHashMap.newKeySet();
     static final List<String> SENT = Collections.synchronizedList(new ArrayList<>());
 
     @TestConfiguration
@@ -58,7 +60,7 @@ class WorkflowIT {
                     new U("ed-1", "Exec Director", null, "CAN_EXECUTIVE_DIRECTOR"), new U("sub-1", "Submitter", null, "CAN_STOPLIST_SUBMITTER"));
             return new UserDirectory() {
                 public List<DirUser> usersInRole(String role, String unit) {
-                    return us.stream().filter(u -> u.role().equals(role) && (unit == null || unit.equals(u.unit()))).map(u -> new DirUser(u.id(), u.name(), u.unit())).sorted(Comparator.comparing(DirUser::id)).toList();
+                    return us.stream().filter(u -> !OFF.contains(u.id()) && u.role().equals(role) && (unit == null || unit.equals(u.unit()))).map(u -> new DirUser(u.id(), u.name(), u.unit())).sorted(Comparator.comparing(DirUser::id)).toList();
                 }
                 public Optional<DirUser> find(String id) { return us.stream().filter(u -> u.id().equals(id)).findFirst().map(u -> new DirUser(u.id(), u.name(), u.unit())); }
             };
@@ -70,6 +72,7 @@ class WorkflowIT {
                 public void setStopListed(String t, String v, String a) { SENT.add("STOPLIST:" + a); }
                 public void deactivate(String t, String v, String a) { SENT.add("DEACTIVATE:" + a); }
                 public void reactivate(String t, String v, String a) { SENT.add("REACTIVATE:" + a); }
+                public void clearStopList(String t, String v, String a) { SENT.add("CLEARSTOP:" + a); }
                 public void sendStatus(String t, String v, String a, String s) { SENT.add("STATUS:" + a + ":" + s); }
             };
         }
@@ -79,7 +82,7 @@ class WorkflowIT {
     @org.springframework.beans.factory.annotation.Value("${cancellation.timers.interview-validity-days}") int interviewDays;
     @MockitoBean JwtDecoder jwtDecoder;
     @Autowired CaseService cases; @Autowired ActionService engine; @Autowired QueueService queueSvc; @Autowired ReferenceDataService refs;
-    @Autowired TimerService timers; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
+    @Autowired TimerService timers; @Autowired UnassignedCaseService unassignedCases; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
 
     static final Actor SUB = new Actor("sub-1", "Submitter", Set.of("STOPLIST_SUBMITTER"));
     static final Actor LO1 = new Actor("lo-1", "Legal One", Set.of("LEGAL_OFFICER"));
@@ -323,5 +326,98 @@ class WorkflowIT {
         keys.forEach(k -> assertFalse(k.contains(c.getIdValue()) || k.contains(c.getApplicationId()), "no identifier in the key"));
         keys.forEach(k -> assertDoesNotThrow(() -> store.get(k).close(), "the object exists at its final key"));
         assertEquals(0, jdbc.sql("select count(*) from cs_document where case_id = :c and object_key like 'staged/%'").param("c", c.getId()).query(Integer.class).single());
+    }
+
+    // ---- BRD gap fixes (2026-12-18) -------------------------------------------------------------------------------------
+
+    @Test @Order(96)
+    void supervisorsDistrictReferralComesBackToTheSupervisor() {
+        CaseEntity c = newCase(); Actor lo = ownerOf(c);
+        c = act(c, lo, "ESCALATE", "unsure", Map.of("escalationReason", "MATTER_REQUIRING_HIGHER_LEVEL_APPROVAL"), null);
+        c = act(c, SUP, "FORWARD_DISTRICT", null, Map.of("unitCode", "DISTRICT_1"), null);
+        assertEquals("DISTRICT_REVIEW", c.getStatus());
+        c = act(c, DO_A, "SUBMIT_TO_LEGAL", "verified", Map.of(), docsFor("DISTRICT"));
+        assertEquals("DISTRICT_REVIEW_COMPLETED", c.getStatus());
+        assertEquals("sup-1", c.getAssignedToId(), "back to the supervisor who sent it");
+        assertEquals(lo.id(), c.getOwnerId(), "the owner does not change");
+        // the supervisor can now act on it
+        c = act(c, SUP, "ISSUE_NOTICE", null, Map.of(), null);
+        assertEquals("NOTICE_ISSUED", c.getStatus());
+        assertEquals(lo.id(), c.getAssignedToId(), "a supervisor's notice goes to the owning Legal Officer, as before");
+    }
+
+    @Test @Order(95)
+    void adminReassignmentMovesTheOwnerAndTheDistrictReturnFollows() {
+        CaseEntity c = newCase(); Actor first = ownerOf(c);
+        Actor second = first.id().equals("lo-1") ? LO2 : LO1;
+        c = act(c, ADMIN, "ADMIN_REASSIGN", "first is on leave", Map.of("assigneeId", second.id()), null);
+        assertEquals(second.id(), c.getAssignedToId());
+        assertEquals(second.id(), c.getOwnerId(), "the owner follows the reassignment");
+        c = act(c, second, "FORWARD_DISTRICT", null, Map.of("unitCode", "DISTRICT_1"), null);
+        c = act(c, DO_A, "SUBMIT_TO_LEGAL", "verified", Map.of(), docsFor("DISTRICT"));
+        assertEquals(second.id(), c.getAssignedToId(), "returns to the officer who sent it, not the first owner");
+    }
+
+    @Test @Order(94)
+    void aLeaverIsNotGivenTheCaseBack() {
+        CaseEntity c = newCase(); Actor lo = ownerOf(c);
+        c = act(c, lo, "FORWARD_DISTRICT", null, Map.of("unitCode", "DISTRICT_1"), null);
+        OFF.add(lo.id());
+        try {
+            c = act(c, DO_A, "SUBMIT_TO_LEGAL", "verified", Map.of(), docsFor("DISTRICT"));
+            assertNotNull(c.getAssignedToId());
+            assertNotEquals(lo.id(), c.getAssignedToId(), "an inactive officer must not receive it");
+            assertEquals(c.getAssignedToId(), c.getOwnerId(), "the new officer becomes the owner");
+        } finally { OFF.remove(lo.id()); }
+    }
+
+    @Test @Order(93)
+    void withNoActiveLegalOfficerTheSubmissionIsKeptUnassignedAndPickedUpLater() {
+        OFF.addAll(Set.of("lo-1", "lo-2"));
+        CaseEntity c;
+        try {
+            c = newCase();
+            assertNotNull(c.getApplicationId(), "the application is saved");
+            assertNull(c.getAssignedToId(), "and waits for an officer");
+            assertEquals("LEGAL_OFFICER", c.getAssignedToRole());
+            assertEquals(0, unassignedCases.assignWaitingCases(), "still nobody active");
+        } finally { OFF.removeAll(Set.of("lo-1", "lo-2")); }
+        assertTrue(unassignedCases.assignWaitingCases() >= 1);
+        c = reload(c);
+        assertNotNull(c.getAssignedToId());
+        assertEquals(c.getAssignedToId(), c.getOwnerId());
+        assertEquals(1, jdbc.sql("SELECT count(*) FROM cs_case_event WHERE case_id=:id AND action='AUTO_ASSIGN'").param("id", c.getId()).query(Long.class).single());
+        c = act(c, ownerOf(c), "ISSUE_NOTICE", null, Map.of(), null);      // and the officer can work on it
+        assertEquals("NOTICE_ISSUED", c.getStatus());
+    }
+
+    @Test @Order(92)
+    void escalatingWithNoActiveSupervisorKeepsTheCaseWaitingForOne() {
+        CaseEntity c = newCase(); Actor lo = ownerOf(c);
+        OFF.add("sup-1");
+        try {
+            c = act(c, lo, "ESCALATE", "unsure", Map.of("escalationReason", "MATTER_REQUIRING_HIGHER_LEVEL_APPROVAL"), null);
+            assertEquals("ESCALATED", c.getStatus());
+            assertNull(c.getAssignedToId());
+            assertEquals("LEGAL_SUPERVISOR", c.getAssignedToRole());
+        } finally { OFF.remove("sup-1"); }
+        assertTrue(unassignedCases.assignWaitingCases() >= 1);
+        assertEquals("sup-1", reload(c).getAssignedToId());
+    }
+
+    @Test @Order(91)
+    void clearingACaseEndsTheStopListInTheIdSystem() {
+        CaseEntity c = newCase(); Actor lo = ownerOf(c);
+        c = act(c, lo, "REJECT", "no grounds", Map.of("rejectionReason", firstCode("REJECTION_REASON")), null);
+        assertEquals("CLEARED", c.getStatus());
+        assertEquals(1, jdbc.sql("SELECT count(*) FROM cs_outbox WHERE case_id=:id AND payload->>'hook'='CLEAR_STOPLIST'").param("id", c.getId()).query(Long.class).single());
+        while (outbox.deliverBatch() > 0) { /* drain */ }
+        assertTrue(SENT.contains("CLEARSTOP:" + c.getApplicationId()));
+    }
+
+    @Test @Order(90)
+    void theCreatorsNameIsStoredNextToTheUserId() {
+        CaseEntity c = newCase();
+        assertEquals("Submitter", jdbc.sql("SELECT created_by_name FROM cs_case WHERE id=:id").param("id", c.getId()).query(String.class).single());
     }
 }

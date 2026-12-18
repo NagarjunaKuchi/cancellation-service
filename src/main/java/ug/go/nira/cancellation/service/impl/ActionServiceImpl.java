@@ -126,9 +126,16 @@ class ActionServiceImpl implements ActionService {
         } else {
             next = assignments.resolve(wf, a.assignee(), c, c.getReporterId(), data);
         }
-        if (next != null && AssignmentService.OWNER_ROLE.equals(next.role()) && c.getOwnerId() == null
-                && !"LEGAL_OWNER".equals(a.assignee() == null ? null : a.assignee().strategy())) {
+        // Whoever a case is handed to as Legal Officer becomes its owner (so an administrator's reassignment, or a fallback to the
+        // next officer when the former one is no longer active, moves the owner too). The owner is where cases return to.
+        if (next != null && next.id() != null && AssignmentService.OWNER_ROLE.equals(next.role())) {
             c.setOwnerId(next.id()); c.setOwnerName(next.name()); c.setOwnerRole(next.role());
+        }
+        // Remember who sent the case to the district: the case comes back to that person (BRD 7.3.4).
+        if (AssignmentService.DISTRICT_REVIEW.equals(to) && !AssignmentService.DISTRICT_REVIEW.equals(c.getStatus()) && c.getAssignedToId() != null) {
+            Map<String, Object> ref = new LinkedHashMap<>();
+            ref.put("id", c.getAssignedToId()); ref.put("name", c.getAssignedToName()); ref.put("role", c.getAssignedToRole());
+            attrs.put(AssignmentService.REFERRER_ATTR, ref);
         }
         AssignmentService.Assigned holder = next != null ? next
                 : new AssignmentService.Assigned(c.getAssignedToId(), c.getAssignedToName(), c.getAssignedToRole());
@@ -186,6 +193,10 @@ class ActionServiceImpl implements ActionService {
 
         for (String h : a.hooksOrEmpty())
             outbox.enqueue(c.getId(), "HOOK", Map.of("hook", h, "applicationId", c.getApplicationId(), "status", to), c.getId() + ":" + eventSeq + ":HOOK:" + h);
+        // A cleared case ends the stop-list in the ID system (BRD 6.2 rule 7). Working decision, not client-confirmed: done here for the
+        // CLEARED status so it also applies to workflow versions that do not list the hook.
+        if ("CLEARED".equals(to) && !"CLEARED".equals(from) && !a.hooksOrEmpty().contains("CLEAR_STOPLIST"))
+            outbox.enqueue(c.getId(), "HOOK", Map.of("hook", "CLEAR_STOPLIST", "applicationId", c.getApplicationId(), "status", to), c.getId() + ":" + eventSeq + ":HOOK:CLEAR_STOPLIST");
         if (a.notifyEvent() != null)
             outbox.enqueue(c.getId(), "NOTIFY", Map.of("event", a.notifyEvent(), "applicationId", c.getApplicationId()), c.getId() + ":" + eventSeq + ":NOTIFY:" + a.notifyEvent());
         return c;

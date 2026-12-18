@@ -29,6 +29,8 @@ public interface Gateways {
         void setStopListed(String idType, String idValue, String applicationId);
         void deactivate(String idType, String idValue, String applicationId);
         void reactivate(String idType, String idValue, String applicationId);
+        /** Ends the stop-list on a NIN/AIN whose case was cleared (the ID stays active). Working decision: the real call is not yet agreed with NIRA. */
+        void clearStopList(String idType, String idValue, String applicationId);
         void sendStatus(String idType, String idValue, String applicationId, String status);
     }
 
