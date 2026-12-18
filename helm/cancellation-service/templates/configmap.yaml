@@ -1,5 +1,5 @@
-{{- $mode := required "config.integrationMode is required: choose \"none\" (refuses to start until real adapters exist) or \"stub\" (UAT only, log-only dummy adapters)" .Values.config.integrationMode -}}
-{{- if not (has $mode (list "none" "stub")) }}{{ fail "config.integrationMode must be \"none\" or \"stub\"" }}{{ end -}}
+{{- $mode := required "config.integrationMode is required: choose \"nsis\" (NIRA ID Repository), \"stub\" (UAT only, log-only dummy adapters) or \"none\" (refuses to start)" .Values.config.integrationMode -}}
+{{- if not (has $mode (list "none" "stub" "nsis")) }}{{ fail "config.integrationMode must be \"none\", \"stub\" or \"nsis\"" }}{{ end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -20,6 +20,11 @@ data:
   {{- if eq .Values.config.notifier "mosip" }}
   NOTIFY_BASE_URL: {{ required "config.notification.baseUrl is required when config.notifier=mosip" .Values.config.notification.baseUrl | quote }}
   NOTIFY_TOKEN_URL: {{ .Values.config.notification.tokenUrl | quote }}
+  {{- end }}
+  {{- if eq $mode "nsis" }}
+  NSIS_BASE_URL: {{ required "config.nsis.baseUrl is required when config.integrationMode=nsis" .Values.config.nsis.baseUrl | quote }}
+  NSIS_APP_ID: {{ .Values.config.nsis.appId | quote }}
+  NSIS_UNSUPPORTED: {{ .Values.config.nsis.unsupported | quote }}
   {{- end }}
   INTERVIEW_VALIDITY_DAYS: {{ .Values.config.interviewValidityDays | quote }}
   STORAGE_TYPE: {{ .Values.storage.type | quote }}

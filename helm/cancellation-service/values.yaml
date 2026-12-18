@@ -19,10 +19,14 @@ config:
   keycloakRealm: nira
   corsOrigins: https://cancellation.example.org
   interviewValidityDays: 30          # days a Flag for Interview stays valid
-  # REQUIRED. "none" = the service refuses to start until the real NSIS / notification adapters exist (they do not yet).
+  # REQUIRED. "none" = the service refuses to start (use "nsis" for NIRA's ID Repository, which needs config.nsis.baseUrl and the NSIS_CLIENT_ID / NSIS_SECRET_KEY secrets).
   # "stub" = log-only dummy adapters: acceptable for UAT only, never for real data. The chart will not render until you choose.
   integrationMode: ""
   # Notifications. "" follows integrationMode (stub = log only). "mosip" = MOSIP kernel-notification-service (needs its URL and a token).
+  nsis:                              # used when integrationMode=nsis
+    baseUrl: ""                      # e.g. https://api-internal.nsis.nira.go.ug (no trailing slash)
+    appId: admin
+    unsupported: fail                # stop-list / re-activate / status calls have no NIRA API yet: fail | skip
   notifier: ""
   notification:
     baseUrl: ""                      # e.g. https://notifier.example.org/v1/notifier
@@ -33,7 +37,7 @@ config:
   extraEnv: {}                       # more environment variables, name: value
 
 # Secrets are never set in values. Create the Secret yourself (sealed-secrets, external-secrets, vault...) with these keys:
-#   DB_USER, DB_PASSWORD, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET   (+ NOTIFY_CLIENT_ID, NOTIFY_CLIENT_SECRET when config.notification.tokenUrl is set; S3_ACCESS_KEY, S3_SECRET_KEY for storage.type=s3; SUPERSET_USER, SUPERSET_PASSWORD if reports are enabled)
+#   DB_USER, DB_PASSWORD, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET   (+ NSIS_CLIENT_ID, NSIS_SECRET_KEY when integrationMode=nsis; NOTIFY_CLIENT_ID, NOTIFY_CLIENT_SECRET when config.notification.tokenUrl is set; S3_ACCESS_KEY, S3_SECRET_KEY for storage.type=s3; SUPERSET_USER, SUPERSET_PASSWORD if reports are enabled)
 existingSecret: cancellation-service
 
 storage:

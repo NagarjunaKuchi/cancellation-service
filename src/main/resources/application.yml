@@ -76,7 +76,20 @@ cancellation:
     client-secret: ${KEYCLOAK_CLIENT_SECRET:}
   integration:
     notifier: ${NOTIFIER:}                  # stub | mosip (blank follows mode)
-    mode: ${INTEGRATION_MODE:none}    # stub = log only (dev/test). Real adapters are not implemented yet.
+    mode: ${INTEGRATION_MODE:none}    # none (refuses to start) | stub (log only, dev/UAT) | nsis (NIRA ID Repository: needs the NSIS_* settings below)
+  nsis:                                           # used when mode=nsis; NIRA's ID Repository. Credentials come from the environment only.
+    base-url: ${NSIS_BASE_URL:}                   # e.g. https://api-internal-preprod.nsis.nira.go.ug (no trailing slash)
+    client-id: ${NSIS_CLIENT_ID:}
+    secret-key: ${NSIS_SECRET_KEY:}
+    app-id: ${NSIS_APP_ID:admin}
+    auth-path: ${NSIS_AUTH_PATH:/v1/authmanager/authenticate/clientidsecretkey}
+    token-ttl-seconds: ${NSIS_TOKEN_TTL_SECONDS:300}   # used when the login cookie carries no Max-Age
+    connect-timeout-seconds: ${NSIS_CONNECT_TIMEOUT_SECONDS:5}
+    read-timeout-seconds: ${NSIS_READ_TIMEOUT_SECONDS:30}
+    identity-path: ${NSIS_IDENTITY_PATH:/idrepository/v1/identity}
+    unsupported: ${NSIS_UNSUPPORTED:fail}         # stop-list / re-activate / status calls have no NIRA API: fail | skip
+    # Response field names, status words and date formats are unverified defaults; override with the properties
+    # cancellation.nsis.active-statuses, deceased-statuses, dob-field, dob-formats, fields.* if NIRA's responses differ.
   notification:                                   # used when notifier=mosip
     base-url: ${NOTIFY_BASE_URL:}
     token-url: ${NOTIFY_TOKEN_URL:}
