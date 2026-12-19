@@ -58,7 +58,7 @@ public record CancellationProperties(
                        @DefaultValue("ACTIVATED") List<String> activeStatuses,
                        @DefaultValue List<String> deceasedStatuses,
                        @DefaultValue("DEACTIVATED") String deactivatedStatus,
-                       @DefaultValue("dateOfBirth") String dobField, @DefaultValue({"yyyy/MM/dd", "yyyy-MM-dd"}) List<String> dobFormats,
+                       @DefaultValue("dateOfBirth") String dobField, @DefaultValue({"dd/MM/yyyy", "yyyy-MM-dd"}) List<String> dobFormats,
                        @DefaultValue("mosip.id.update") String updateRequestId, @DefaultValue("v1") String updateRequestVersion,
                        @DefaultValue("UIN") String uinField, @DefaultValue("IDSchemaVersion") String schemaVersionField,
                        @DefaultValue("NIN") String ninField,
@@ -66,13 +66,14 @@ public record CancellationProperties(
                        @DefaultValue("eng") String preferredLanguage,
                        @DefaultValue Fields fields) {}
 
-    /** Names of the attributes in the ID Repository identity object, for the ID Details screen. Unverified defaults. */
-    public record Fields(@DefaultValue("surname") String surname, @DefaultValue("givenName") String givenName, @DefaultValue("otherName") String otherName,
-                         @DefaultValue("registrationType") String registrationType, @DefaultValue("gender") String gender,
-                         @DefaultValue("maritalStatus") String maritalStatus, @DefaultValue("nationality") String nationality,
-                         @DefaultValue("country") String country, @DefaultValue("district") String district, @DefaultValue("county") String county,
-                         @DefaultValue("subCounty") String subCounty, @DefaultValue("parish") String parish, @DefaultValue("village") String village,
-                         @DefaultValue("addressLine1") String address, @DefaultValue("documents") String documents) {}
+    /** Names of the attributes in the ID Repository identity object, for the ID Details screen. Defaults follow NIRA's preprod sample (2026-12-19); nationality has no matching attribute in it. */
+    public record Fields(@DefaultValue("surname") String surname, @DefaultValue("givenName") String givenName, @DefaultValue("otherNames") String otherName,
+                         @DefaultValue("userServiceType") String registrationType, @DefaultValue("gender") String gender,
+                         @DefaultValue("maritalStatus") String maritalStatus, @DefaultValue("") String nationality,
+                         @DefaultValue("appResCountryUGA") String country, @DefaultValue("applicantPlaceOfResidenceDistrict") String district,
+                         @DefaultValue("applicantPlaceOfResidenceCounty") String county, @DefaultValue("applicantPlaceOfResidenceSubCounty") String subCounty,
+                         @DefaultValue("applicantPlaceOfResidenceParish") String parish, @DefaultValue("applicantPlaceOfResidenceVillage") String village,
+                         @DefaultValue("applicantPlaceOfResidenceStreet") String address, @DefaultValue("documents") String documents) {}
 
     public record Outbox(@DefaultValue("8") int maxAttempts, @DefaultValue("5000") long pollMillis) {}
 

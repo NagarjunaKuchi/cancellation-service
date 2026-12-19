@@ -33,7 +33,7 @@ class NsisGatewaysTest {
 
     static final String DETAILS = "{\"response\":{\"status\":\"%s\",\"identity\":{\"UIN\":\"7507982380\",\"IDSchemaVersion\":9.4,\"NIN\":\"CF967507982380\","
             + "\"surname\":[{\"language\":\"eng\",\"value\":\"Davis\"}],\"givenName\":[{\"language\":\"eng\",\"value\":\"James\"}],"
-            + "\"dateOfBirth\":\"1990/08/12\",\"district\":[{\"language\":\"eng\",\"value\":\"Kampala\"}]},\"documents\":[{\"category\":\"Passport Copy\"}]},\"errors\":[]}";
+            + "\"dateOfBirth\":\"12/08/1990\",\"applicantPlaceOfResidenceDistrict\":[{\"language\":\"eng\",\"value\":\"KIBAALE (16)\"}],\"otherNames\":[{\"language\":\"eng\",\"value\":\"Rani\"}],\"homePhoneNumber\":\"0749599444\"},\"documents\":[{\"category\":\"Passport Copy\"}]},\"errors\":[]}";
 
     @BeforeEach
     void start() throws Exception {
@@ -104,7 +104,9 @@ class NsisGatewaysTest {
         assertThat(seen.get(seen.size() - 1).uri()).endsWith("&includeHistory=true");
         assertThat(p.surname()).isEqualTo("Davis");
         assertThat(p.givenName()).isEqualTo("James");
-        assertThat(p.district()).isEqualTo("Kampala");
+        assertThat(p.district()).isEqualTo("KIBAALE (16)");
+        assertThat(p.otherName()).isEqualTo("Rani");
+        assertThat(p.nationality()).isNull();
         assertThat(p.documents()).containsExactly("Passport Copy");
     }
 
