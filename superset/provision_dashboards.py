@@ -18,7 +18,7 @@ dbs=s.get(base+"/api/v1/database/").json()["result"]; db=[d for d in dbs if d["d
 def ds(name):
     r=s.get(base+"/api/v1/dataset/",params={"q":json.dumps({"filters":[{"col":"table_name","opr":"eq","value":name}]})}).json()
     if r["result"]: return r["result"][0]["id"]
-    r=s.post(base+"/api/v1/dataset/",json={"database":db,"schema":"public","table_name":name}); r.raise_for_status(); return r.json()["id"]
+    r=s.post(base+"/api/v1/dataset/",json={"database":db,"schema":os.environ.get("SUPERSET_DB_SCHEMA","public"),"table_name":name}); r.raise_for_status(); return r.json()["id"]
 sub=ds("v_rpt_submissions"); stg=ds("v_rpt_stages")
 CNT={"expressionType":"SQL","sqlExpression":"COUNT(*)","label":"Applications"}
 def chart(name,dsid,viz,params):

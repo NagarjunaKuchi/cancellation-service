@@ -9,6 +9,7 @@ replicaCount: 2
 
 config:
   # JDBC URL of the PostgreSQL database that holds the application schema. The database is not part of this chart.
+  dbSchema: public                   # PostgreSQL schema for all tables and views; Flyway creates it if missing. Use a dedicated one (e.g. cancellation) on a shared database.
   dbUrl: jdbc:postgresql://postgres.example.svc:5432/cancellation
   # Issuer of the Keycloak realm, exactly as it appears in tokens (the public URL).
   oidcIssuerUri: https://keycloak.example.org/realms/nira

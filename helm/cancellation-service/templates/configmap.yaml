@@ -7,6 +7,7 @@ metadata:
   labels: {{- include "cs.labels" . | nindent 4 }}
 data:
   DB_URL: {{ .Values.config.dbUrl | quote }}
+  DB_SCHEMA: {{ .Values.config.dbSchema | quote }}
   OIDC_ISSUER_URI: {{ .Values.config.oidcIssuerUri | quote }}
   {{- with .Values.config.jwkSetUri }}
   SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: {{ . | quote }}
