@@ -4,7 +4,7 @@ param([string]$Schema = 'public')
 $ErrorActionPreference = 'Stop'
 if ($Schema -notmatch '^[a-z_][a-z0-9_]*$') { throw 'schema must be lower-case letters, digits, underscore' }
 $env:PGOPTIONS = "-c search_path=$Schema"
-& psql -v ON_ERROR_STOP=1 -q -c "CREATE SCHEMA IF NOT EXISTS $Schema"; if ($LASTEXITCODE) { throw 'create schema failed' }
+if ((& psql -Atq -c "SELECT 1 FROM pg_namespace WHERE nspname = '$Schema'") -ne '1') { throw "schema $Schema does not exist: create it first (db\tools\create.ps1)" }
 Get-ChildItem (Join-Path $PSScriptRoot '..') -Filter '[0-9][0-9]_*.sql' | Sort-Object Name | ForEach-Object {
   Write-Host "running $($_.Name)"
   & psql -v ON_ERROR_STOP=1 -q -1 -f $_.FullName; if ($LASTEXITCODE) { throw "$($_.Name) failed" }

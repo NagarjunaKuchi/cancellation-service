@@ -13,8 +13,17 @@ The service no longer creates or changes tables itself (Flyway is removed; Hiber
 | `06_ddl_reporting_views.sql` | DDL | `v_*` views for Superset |
 | `07_ddl_created_by_name.sql` | DDL | column `cs_case.created_by_name` |
 
-## Running them
-Pick the schema first (`public` or a dedicated one such as `cancellation`) and use the same name as `DB_SCHEMA` in the service. The database user needs `CREATE` on the database (to make the schema) and, for `01`, `CREATEROLE` (it creates the `cs_reporting` role if missing).
+## Step 0 - database and schema (once, by a DBA)
+Separate from the numbered scripts, in `db/admin/`: `01_create_database.sql` (run connected to `postgres`; needs `CREATEDB`) and `02_create_schema.sql` (run connected to the new database). The owner role, the login the service uses, must already exist. Both do nothing if the object exists.
+```
+cd db/tools
+PGHOST=... PGUSER=<admin> PGPASSWORD=... ./create.sh cancellation cancellation cancellation_app    # database, schema, owner
+.\create.ps1 -Database cancellation -Schema cancellation -Owner cancellation_app                      # Windows
+```
+Or by hand: `psql -d postgres -v db=cancellation -v owner=cancellation_app -f admin/01_create_database.sql`, then `psql -d cancellation -v schema=cancellation -v owner=cancellation_app -f admin/02_create_schema.sql`. If your organisation creates databases itself, skip this step; the run step only needs the schema to exist.
+
+## Running them (step 1 onward)
+Pick the schema first (`public` or a dedicated one such as `cancellation`) and use the same name as `DB_SCHEMA` in the service. The database user needs, for `01`, `CREATEROLE` (it creates the `cs_reporting` role if missing).
 
 ```
 cd db/tools
