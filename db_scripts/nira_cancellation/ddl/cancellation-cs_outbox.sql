@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_outbox
 -- Purpose      : Transactional outbox: notifications and ID-system calls.
 --

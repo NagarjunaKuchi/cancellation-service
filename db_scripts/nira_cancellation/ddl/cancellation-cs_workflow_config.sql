@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_workflow_config
 -- Purpose      : Versioned workflow definition (statuses, stages, actions, timers, queues). Cases pin a version.
 --

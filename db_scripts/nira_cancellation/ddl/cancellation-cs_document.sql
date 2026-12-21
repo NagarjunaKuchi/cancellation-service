@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_document
 -- Purpose      : Document metadata only; content is in the object store.
 --

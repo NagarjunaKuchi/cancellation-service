@@ -1,6 +1,6 @@
 -- Loads the seed data, once, into the empty tables. No TRUNCATE: running it twice fails on the keys instead of wiping data
--- changed through the admin screens. Connect to the application database first; psql variable: schema. Run from this folder.
-SET search_path TO :"schema";
+-- changed through the admin screens. Connect to the cancellation database first. Run from this folder.
+SET search_path TO cancellation;
 
 \ir dml/cancellation-cs_workflow_config.sql
 

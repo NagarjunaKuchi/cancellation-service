@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : sequence cs_application_seq, function cs_next_application_id()
 -- Purpose      : Application id generator: prefix from cs_ref_data (SETTING / APPLICATION_ID_PREFIX), year, 9-digit counter.
 --

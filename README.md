@@ -36,7 +36,7 @@ Tests: `mvn verify` runs unit tests; integration tests need PostgreSQL (`CS_TEST
 
 | Variable | Purpose |
 |---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` | PostgreSQL |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` | PostgreSQL (database `cancellation`, schema `cancellation`: the default of `DB_SCHEMA`) |
 | `OIDC_ISSUER_URI` | Keycloak realm issuer (JWT validation) |
 | `DIRECTORY_TYPE` | `keycloak` (admin API, service account) or `static` (dev) |
 | `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` | service account for the user directory |

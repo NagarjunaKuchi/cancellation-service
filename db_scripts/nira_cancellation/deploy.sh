@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Deploys the nira_cancellation database: roles, database and schema, DDL, grants, seed data.
+# Deploys the cancellation database (schema cancellation): roles, database and schema, DDL, grants, seed data.
+# The database and schema names are fixed; they are not settings.
 # Usage:  export SU_USER_PWD=... DBUSER_PWD=...   then   bash deploy.sh deploy.properties
 # Run it from this folder. Needs psql. Nothing is dropped unless DROP_EXISTING=1.
 set -euo pipefail
@@ -14,17 +15,19 @@ while IFS='=' read -r key value; do
 done < "$properties_file"
 : "${SU_USER_PWD:?export SU_USER_PWD before running}"
 : "${DBUSER_PWD:?export DBUSER_PWD before running}"
-for v in DB_NAME SCHEMA_NAME APP_USER; do
+for v in APP_USER; do
   [[ "${!v}" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "$v must be lower-case letters, digits, underscore" >&2; exit 2; }
 done
 
 export PGPASSWORD="$SU_USER_PWD"
 SU="psql -v ON_ERROR_STOP=1 --username=$SU_USER --host=$DB_SERVERIP --port=$DB_PORT"
-VARS="-v dbname=$DB_NAME -v schema=$SCHEMA_NAME -v appuser=$APP_USER -v su_user=$SU_USER"
+DB_NAME=cancellation
+SCHEMA_NAME=cancellation
+VARS="-v appuser=$APP_USER -v su_user=$SU_USER"
 
 if [ "${DROP_EXISTING:-0}" == 1 ]; then
   echo "$(date '+%m/%d/%Y %H:%M:%S'): DROP_EXISTING=1 - dropping database $DB_NAME and role $APP_USER"
-  echo "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE datname = :'dbname' AND pid <> pg_backend_pid()" | $SU --dbname="$DEFAULT_DB_NAME" -t -v dbname="$DB_NAME"
+  echo "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE datname = 'cancellation' AND pid <> pg_backend_pid()" | $SU --dbname="$DEFAULT_DB_NAME" -t
   $SU --dbname="$DEFAULT_DB_NAME" $VARS -f drop_db.sql
   $SU --dbname="$DEFAULT_DB_NAME" $VARS -f drop_role.sql
 fi

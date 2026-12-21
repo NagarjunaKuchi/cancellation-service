@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_ref_data
 -- Purpose      : All master data: reasons, entities, org units, document requirements, notification templates, settings.
 --

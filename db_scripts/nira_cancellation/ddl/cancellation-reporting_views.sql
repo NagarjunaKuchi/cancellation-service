@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : views v_case_summary, v_stage_activity, v_timer_due, v_case_events, v_rpt_*
 -- Purpose      : Read-only views for Superset. The v_rpt_* views carry no NIN/AIN and no application id: counts and breakdowns only.
 --

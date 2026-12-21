@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_stage_record
 -- Purpose      : One row per stage visit (notice, interview, district review, escalation, reversal, ...).
 --

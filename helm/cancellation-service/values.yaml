@@ -8,9 +8,11 @@ imagePullSecrets: []
 replicaCount: 2
 
 config:
-  # JDBC URL of the PostgreSQL database that holds the application schema. The database is not part of this chart.
-  dbSchema: cancellation                 # PostgreSQL schema for all tables and views; Created by db_scripts/nira_cancellation/deploy.sh (db_scripts/README.MD). Use a dedicated one (e.g. cancellation) on a shared database.
-  dbUrl: jdbc:postgresql://postgres.example.svc:5432/nira_cancellation
+  # The PostgreSQL database is not part of this chart. db_scripts/nira_cancellation/deploy.sh (see db_scripts/README.MD) creates the database
+  # `cancellation` with the schema `cancellation`; both names are fixed.
+  dbSchema: cancellation
+  # JDBC URL of that database: host and port are yours, the database name is cancellation.
+  dbUrl: jdbc:postgresql://postgres.example.svc:5432/cancellation
   # Issuer of the Keycloak realm, exactly as it appears in tokens (the public URL).
   oidcIssuerUri: https://keycloak.example.org/realms/nira
   # Optional: where the service fetches signing keys, when the public URL is not reachable from the pod (e.g. http://keycloak:8080/realms/nira/protocol/openid-connect/certs).

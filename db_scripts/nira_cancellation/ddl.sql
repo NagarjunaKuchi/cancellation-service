@@ -1,5 +1,5 @@
--- Deploys every DDL script, in dependency order. Connect to the application database first; psql variable: schema.
-SET search_path TO :"schema";
+-- Deploys every DDL script, in dependency order. Connect to the cancellation database first (schema cancellation).
+SET search_path TO cancellation;
 
 \ir ddl/cancellation-cs_ref_data.sql
 \ir ddl/cancellation-cs_application_seq.sql

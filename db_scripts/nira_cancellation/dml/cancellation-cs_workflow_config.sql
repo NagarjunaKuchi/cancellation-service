@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_workflow_config (seed)
 -- Purpose      : Workflow definition v1, state ACTIVE. Loaded once on an empty database.
 --

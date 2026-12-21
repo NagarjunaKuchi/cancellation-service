@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_assignment_cursor
 -- Purpose      : Round-robin position per assignment pool.
 --

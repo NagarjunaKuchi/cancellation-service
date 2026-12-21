@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_case
 -- Purpose      : One row per case: current status and assignee. History lives in cs_case_event.
 --

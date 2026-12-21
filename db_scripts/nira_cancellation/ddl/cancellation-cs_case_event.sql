@@ -1,5 +1,5 @@
 -- -------------------------------------------------------------------------------------------------
--- Database Name: nira_cancellation
+-- Database Name: cancellation
 -- Object Name  : cs_case_event (+ monthly partitions, trigger, partition functions)
 -- Purpose      : Append-only history and audit log, partitioned by month. Updates and deletes are rejected by trigger.
 --
