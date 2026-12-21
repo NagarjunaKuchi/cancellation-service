@@ -1,28 +1,28 @@
 # 05 Comprehensive test scenario document
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
-Scenarios are grouped by the categories A-L of the assessment brief. A test method can belong to several categories, so the per-category counts add up to more than 123. IDs are the same strings that appear in the Java `@DisplayName`s and in 06 and 07.
+Scenarios are grouped by the categories A-L of the assessment brief. A test method can belong to several categories, so the per-category counts add up to more than 129. IDs are the same strings that appear in the Java `@DisplayName`s and in 06 and 07.
 
 ## 1. Scenario counts
 | Category | Automated test methods |
 |---|---|
-| A. Functional | 35 |
+| A. Functional | 40 |
 | B. Positive | 16 |
 | C. Negative | 38 |
 | D. Boundary | 7 |
 | E. API | 11 |
-| F. Database | 23 |
-| G. Integration | 0 |
-| H. Messaging / event-driven | 14 |
+| F. Database | 29 |
+| G. Integration | 1 |
+| H. Messaging / event-driven | 15 |
 | I. Security | 36 |
 | J. Performance / reliability | 11 |
 | K. Fault injection | 3 |
 | L. Configuration / deployment | 5 |
 
 ## 2. Scenarios by category
-### A. Functional (35 automated test methods)
+### A. Functional (40 automated test methods)
 - **E2E-ADM-02** versions list: exactly one ACTIVE version, newest first
 - **E2E-ADM-03** validate accepts the active definition and reports errors for broken ones, without persisting anything
 - **E2E-ADM-04b** OBSERVATION: a definition with no queues passes validation (nobody could then work any case)
@@ -31,6 +31,11 @@ Scenarios are grouped by the categories A-L of the assessment brief. A test meth
 - **E2E-ASY-01** notice timer expiry auto-cancels the case (AUTO_EXPIRY_180) and queues deactivation + notification
 - **E2E-ASY-02** interview timer expiry issues the notice automatically (AUTO_EXPIRY_30) and reassigns to the case owner
 - **E2E-DOC-08** an attached document follows case visibility: assignee, reporter and oversight roles read it, unrelated roles get 404
+- **E2E-DOC-12** a document is stored under staged/<id> until the case exists, then moved to cases/<case id>/<document id> and still downloads
+- **E2E-GAP-01** a district referral returns to the officer who sent it (the supervisor), not to the case owner
+- **E2E-GAP-02** a district referral sent by the owner returns to the owner
+- **E2E-GAP-03** a case that is waiting for an officer is given to the next active officer by the background job, and the event log shows it
+- **E2E-GAP-04** an assigned case is not touched by the pickup job
 - **E2E-INT-01** submit NIN: 201, persisted case, events, documents, outbox
 - **E2E-INT-02** submit AIN works the same way
 - **E2E-INT-03** a legal officer may also submit and is never assigned their own case
@@ -139,14 +144,14 @@ Scenarios are grouped by the categories A-L of the assessment brief. A test meth
 - **E2E-Q-07** queue paging: size is clamped to 1..100, negative page to 0, pages do not overlap
 - **E2E-Q-10** /workflow exposes the active definition to any authenticated user and not to anonymous callers
 
-### F. Database (23 automated test methods)
+### F. Database (29 automated test methods)
 - **E2E-ADM-02** versions list: exactly one ACTIVE version, newest first
 - **E2E-ADM-04** saving an invalid draft is refused with INVALID_WORKFLOW and creates no version
 - **E2E-ADM-06** publishing a copy: cases created earlier stay pinned to their version, new cases use the new one, both keep working
 - **E2E-ADM-07** reference data upsert: create, read back, update, deactivate; validation of type, code and label
 - **E2E-ASY-06** duplicate dedupe_key is rejected by the database (at-most-once enqueue)
 - **E2E-ASY-07** outbox state machine: only PENDING/SENT/FAILED/DEAD allowed
-- **E2E-DB-01** Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully
+- **E2E-DB-01** the schema was built by the db_scripts (no Flyway): database and schema cancellation, 8 tables, reference data and workflow v1 seeded
 - **E2E-DB-02** only one open case per identifier: unique partial index rejects a second open row
 - **E2E-DB-03** idempotency key is unique across cases
 - **E2E-DB-04** event table is partitioned and future partitions exist (timer job maintains 12 months ahead)
@@ -156,6 +161,12 @@ Scenarios are grouped by the categories A-L of the assessment brief. A test meth
 - **E2E-DB-08** closed_at is set iff the status is terminal in the workflow (CLEARED, REVERSAL_APPROVED)
 - **E2E-DB-09** KNOWN DEFECT: no NIN/AIN value may appear in the service log (Hibernate JDBC error logger prints the unique-key detail)
 - **E2E-DOC-01** valid pdf, png and jpg are accepted and stored as STAGED with size, type and SHA-256
+- **E2E-DOC-12** a document is stored under staged/<id> until the case exists, then moved to cases/<case id>/<document id> and still downloads
+- **E2E-GAP-01** a district referral returns to the officer who sent it (the supervisor), not to the case owner
+- **E2E-GAP-02** a district referral sent by the owner returns to the owner
+- **E2E-GAP-03** a case that is waiting for an officer is given to the next active officer by the background job, and the event log shows it
+- **E2E-GAP-04** an assigned case is not touched by the pickup job
+- **E2E-GAP-05** the creator's readable name is stored with the case, next to the creator id
 - **E2E-INT-01** submit NIN: 201, persisted case, events, documents, outbox
 - **E2E-INT-12** second open case for the same NIN: 409 ALREADY_OPEN, nothing persisted, documents stay reusable
 - **E2E-INT-13** mandatory documents: none, only one of two, unknown ids, already-used ids
@@ -164,10 +175,10 @@ Scenarios are grouped by the categories A-L of the assessment brief. A test meth
 - **E2E-WF-26** event log is append-only at database level (UPDATE and DELETE rejected)
 - **E2E-WF-27** each action's comment, actor and correlation id are recorded in the event log
 
-### G. Integration (0 automated test methods)
-- none automated; see section 3
+### G. Integration (1 automated test methods)
+- **E2E-DOC-12** a document is stored under staged/<id> until the case exists, then moved to cases/<case id>/<document id> and still downloads
 
-### H. Messaging / event-driven (14 automated test methods)
+### H. Messaging / event-driven (15 automated test methods)
 - **E2E-ASY-01** notice timer expiry auto-cancels the case (AUTO_EXPIRY_180) and queues deactivation + notification
 - **E2E-ASY-02** interview timer expiry issues the notice automatically (AUTO_EXPIRY_30) and reassigns to the case owner
 - **E2E-ASY-03** timers that are not due, or whose stage is already closed, do not fire
@@ -176,6 +187,7 @@ Scenarios are grouped by the categories A-L of the assessment brief. A test meth
 - **E2E-ASY-06** duplicate dedupe_key is rejected by the database (at-most-once enqueue)
 - **E2E-ASY-07** outbox state machine: only PENDING/SENT/FAILED/DEAD allowed
 - **E2E-FLT-03** outbox survives a database restart: queued rows are delivered afterwards, none lost or duplicated
+- **E2E-GAP-03** a case that is waiting for an officer is given to the next active officer by the background job, and the event log shows it
 - **E2E-INT-01** submit NIN: 201, persisted case, events, documents, outbox
 - **E2E-PERF-02** 20 distinct cases submitted concurrently: all 201, unique application ids, assignment spread over both officers
 - **E2E-PERF-03** outbox drains: 20 fresh cases are fully delivered within 90 s
@@ -240,7 +252,7 @@ Scenarios are grouped by the categories A-L of the assessment brief. A test meth
 - **E2E-FLT-03** outbox survives a database restart: queued rows are delivered afterwards, none lost or duplicated
 
 ### L. Configuration / deployment (5 automated test methods)
-- **E2E-DB-01** Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully
+- **E2E-DB-01** the schema was built by the db_scripts (no Flyway): database and schema cancellation, 8 tables, reference data and workflow v1 seeded
 - **E2E-DB-04** event table is partitioned and future partitions exist (timer job maintains 12 months ahead)
 - **E2E-INT-19** reference-data driven rules: DOB_MANDATORY setting changes behaviour without a restart
 - **E2E-REP-02** permitted roles get 503 REPORTS_DISABLED when reports are off, or 404 for an unlisted dashboard when on; never a token for an unlisted dashboard

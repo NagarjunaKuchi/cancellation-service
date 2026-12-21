@@ -1,7 +1,7 @@
 # 04 Business workflow inventory
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
 Source: the **active workflow definition read from the running service** (`GET /api/v1/workflow`), not from the design documents. Roles (7): AUDITOR, SYSTEM_ADMIN, LEGAL_OFFICER, DISTRICT_OFFICER, LEGAL_SUPERVISOR, EXECUTIVE_DIRECTOR, STOPLIST_SUBMITTER. Statuses (16), stages (7: NOTICE, INTERVIEW, DISTRICT_REVIEW, ESCALATION, REVERSAL, REJECTION, CANCELLATION), queues (11), actions (25).
 
@@ -21,16 +21,16 @@ Source: the **active workflow definition read from the running service** (`GET /
 | W11 | Workflow administration | validate, draft, copy, publish, case pinning | ADM-02..06 |
 
 ## 2. Action catalogue with execution evidence
-"Executed events" = rows in `cs_case_event` left by E2E cases (cases are deleted by the cleanup, the append-only events stay). Cumulative over all development runs on 2026-12-15; it proves the transition happened, not how often per run (evidence file: `docs/evidence/executed_transitions.txt`).
+"Executed events" = rows in `cs_case_event` left by E2E cases (cases are deleted by the cleanup, the append-only events stay). Cumulative over all development runs on 2026-12-21; it proves the transition happened, not how often per run (evidence file: `docs/evidence/executed_transitions.txt`).
 
 | Action | Roles | From statuses | To | Executed events | E2E classes referencing it |
 |---|---|---|---|---|---|
 | REVIEW | SYSTEM | STOP_LISTED | UNDER_REVIEW | 568 | IntakeE2E, WorkflowPathsE2E |
 | ISSUE_NOTICE | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, INTERVIEW_SCHEDULED, INTERVIEW_PENDING, DISTRICT_REVIEW_COMPLETED, ESCALATED | NOTICE_ISSUED | 64 | QueryE2E, SecurityE2E, WorkflowPathsE2E, Flow (helper) |
 | FLAG_INTERVIEW | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, DISTRICT_REVIEW_COMPLETED, ESCALATED | INTERVIEW_SCHEDULED | 29 | WorkflowPathsE2E, Flow (helper) |
-| FORWARD_DISTRICT | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, ESCALATED | DISTRICT_REVIEW | 22 | WorkflowPathsE2E, Flow (helper) |
-| SUBMIT_TO_LEGAL | DISTRICT_OFFICER | DISTRICT_REVIEW | DISTRICT_REVIEW_COMPLETED | 5 | DocumentE2E, WorkflowPathsE2E, Flow (helper) |
-| ESCALATE | LEGAL_OFFICER | UNDER_REVIEW, DISTRICT_REVIEW_COMPLETED | ESCALATED | 31 | DbIntegrityE2E, WorkflowPathsE2E, Flow (helper) |
+| FORWARD_DISTRICT | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, ESCALATED | DISTRICT_REVIEW | 22 | LaterFeaturesE2E, WorkflowPathsE2E, Flow (helper) |
+| SUBMIT_TO_LEGAL | DISTRICT_OFFICER | DISTRICT_REVIEW | DISTRICT_REVIEW_COMPLETED | 5 | DocumentE2E, LaterFeaturesE2E, WorkflowPathsE2E, Flow (helper) |
+| ESCALATE | LEGAL_OFFICER | UNDER_REVIEW, DISTRICT_REVIEW_COMPLETED | ESCALATED | 31 | DbIntegrityE2E, LaterFeaturesE2E, WorkflowPathsE2E, Flow (helper) |
 | CANCEL_ALIEN | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, ESCALATED | CANCELLED | 5 | WorkflowPathsE2E, Flow (helper) |
 | CANCEL_DEFECT | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, ESCALATED | CANCELLED | 5 | WorkflowPathsE2E, Flow (helper) |
 | REJECT | LEGAL_OFFICER, LEGAL_SUPERVISOR | UNDER_REVIEW, DISTRICT_REVIEW_COMPLETED, ESCALATED | CLEARED | 28 | AdminE2E, AsyncE2E, QueryE2E, WorkflowPathsE2E, Flow (helper) |

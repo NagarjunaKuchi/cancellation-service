@@ -1,7 +1,7 @@
 # 03 API inventory
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
 18 controller endpoints (`CaseController` 7, `DocumentController` 2, `ReportController` 1, `WorkflowController` 8) plus the actuator routes. Base path `/api/v1`. Errors are RFC 7807 problem documents with an additional `code`. Business validation answers **422**, bean validation / malformed input **400** (`REQUEST_REJECTED`), unauthenticated **401** (Spring Security), wrong role **403**, hidden or unknown resource **404**, conflicts **409**.
 

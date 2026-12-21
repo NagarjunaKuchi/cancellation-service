@@ -1,9 +1,9 @@
-OBSERVATION E2E-ADM-04b: validate(queues=[]) errors=[] warnings=[Intake: notification event STOP_LIST_SUBMITTED has no template, so no message will be sent, Action CANCEL_ALIEN: marked derived (working decision, not in BRD 8.2) - 
+OBSERVATION E2E-ADM-04b: validate(queues=[]) errors=[] warnings=[Intake: notification event STOP_LIST_SUBMITTED has no template, so no message will be sent, Action CANCEL_ALIEN: marked derived (working decision, not in BRD 8.2) - confirm with the client, Action REJECT: marked derived (working decision, not in BRD 8.2) - confirm with the client, Action AUTO_EXPIRY_30: marked derived (working decision, not in BRD 8.2) - confirm with the client, Action REQUEST_REVERSAL: notification event REVERSAL_SUBMITTED has no template, so no message will be sent, Action REREG_REJECTED: marked derived (working decision, not in BRD 8.2) - confirm with the client, Action ADMIN_REASSIGN: marked derived (working decision, not in BRD 8.2) - confirm with the client, Status RE_REGISTRATION_PENDING can only be left by system actions that no timer triggers (needs an external trigger)]
 OBSERVATION E2E-DOC-08: other legal officer reading an attached document -> HTTP 200
 OBSERVATION E2E-Q-04: GET /cases/garbage%20id (percent sign re-encoded by the client) -> HTTP 401
+OBSERVATION E2E-REP-02: supervisor -> HTTP 404 NOT_FOUND
+OBSERVATION E2E-REP-02: director -> HTTP 404 NOT_FOUND
 OBSERVATION E2E-REP-02: admin -> HTTP 404 NOT_FOUND
 OBSERVATION E2E-REP-02: auditor -> HTTP 404 NOT_FOUND
-OBSERVATION E2E-REP-02: director -> HTTP 404 NOT_FOUND
-OBSERVATION E2E-REP-02: supervisor -> HTTP 404 NOT_FOUND
 OBSERVATION E2E-WF-15: supervisor acting on another officer's case -> HTTP 403
 OBSERVATION E2E-WF-28: a CANCELLED NIN cannot be stop-listed again until the case reaches CLEARED/REVERSAL_APPROVED

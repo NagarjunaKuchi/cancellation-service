@@ -289,9 +289,9 @@
  },
  {
   "id": "E2E-DB-01",
-  "title": "Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully",
+  "title": "the schema was built by the db_scripts (no Flyway): database and schema cancellation, 8 tables, reference data and workflow v1 seeded",
   "cls": "DbIntegrityE2E",
-  "method": "flyway",
+  "method": "scriptBuiltSchema",
   "tags": [
    "db"
   ],
@@ -1005,6 +1005,114 @@
    "defect": {
     "pass_": 0,
     "fail": 1,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-GAP-01",
+  "title": "a district referral returns to the officer who sent it (the supervisor), not to the case owner",
+  "cls": "LaterFeaturesE2E",
+  "method": "districtReturnsToReferrer",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-GAP-02",
+  "title": "a district referral sent by the owner returns to the owner",
+  "cls": "LaterFeaturesE2E",
+  "method": "districtReturnsToOwnerWhenOwnerSent",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-GAP-03",
+  "title": "a case that is waiting for an officer is given to the next active officer by the background job, and the event log shows it",
+  "cls": "LaterFeaturesE2E",
+  "method": "waitingCaseIsPickedUp",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-GAP-04",
+  "title": "an assigned case is not touched by the pickup job",
+  "cls": "LaterFeaturesE2E",
+  "method": "assignedCaseIsLeftAlone",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-GAP-05",
+  "title": "the creator's readable name is stored with the case, next to the creator id",
+  "cls": "LaterFeaturesE2E",
+  "method": "createdByName",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0
+   }
+  }
+ },
+ {
+  "id": "E2E-DOC-12",
+  "title": "a document is stored under staged/<id> until the case exists, then moved to cases/<case id>/<document id> and still downloads",
+  "cls": "LaterFeaturesE2E",
+  "method": "documentKeyMovesWithTheCase",
+  "tags": [
+   "functional"
+  ],
+  "param": false,
+  "outcomes": {
+   "default": {
+    "pass_": 1,
+    "fail": 0,
     "error": 0,
     "skipped": 0
    }

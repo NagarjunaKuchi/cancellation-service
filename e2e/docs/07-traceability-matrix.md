@@ -1,7 +1,7 @@
 # 07 Traceability matrix
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
 No numbered business-requirement document (BRD clause list) was available to this assessment, so **features are derived from the implemented behaviour and the design documents** and are labelled FT-xx. Where a requirement tag such as CL-xx / CF-xx appears in the seed data it is only noted, a clause-level BRD trace was not possible.
 
@@ -11,7 +11,7 @@ No numbered business-requirement document (BRD clause list) was available to thi
 | FT-01 | Case intake and validation | INT-01, INT-02, INT-03, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-11, INT-17, INT-18 | 15 | all PASS |
 | FT-02 | Duplicate prevention (one open case per NIN/AIN) | DB-02, INT-11, INT-12, INT-15, WF-28 | 5 | all PASS |
 | FT-03 | Idempotent submission | DB-03, INT-14, INT-16 | 3 | all PASS |
-| FT-04 | Mandatory documents and document handling | DOC-01, DOC-02, DOC-03, DOC-04, DOC-05, DOC-06, DOC-09, DOC-10, INT-13, INT-20 | 10 | incl. known-defect failure: INT-20 |
+| FT-04 | Mandatory documents and document handling | DOC-01, DOC-02, DOC-03, DOC-04, DOC-05, DOC-06, DOC-09, DOC-10, DOC-12, INT-13, INT-20 | 11 | incl. known-defect failure: INT-20 |
 | FT-05 | Document access control | DOC-07, DOC-08, DOC-11, SEC-14 | 4 | incl. known-defect failure: DOC-11 |
 | FT-06 | Assignment (round robin, reassign) | INT-03, INT-04, PERF-02, WF-25 | 4 | all PASS |
 | FT-07 | Workflow actions, guards and statuses | WF-01, WF-02, WF-03, WF-04, WF-05, WF-06, WF-07, WF-08, WF-09, WF-10, WF-11, WF-12, WF-13, WF-17, WF-18, WF-19, WF-20, WF-21, WF-22, WF-23, WF-23b, WF-24, WF-29 | 24 | all PASS |
@@ -30,6 +30,7 @@ No numbered business-requirement document (BRD clause list) was available to thi
 | FT-20 | Database schema integrity | DB-01, DB-04, DB-05, DB-06, DB-08 | 5 | all PASS |
 | FT-21 | Resilience | FLT-01, FLT-02, FLT-03 | 3 | all PASS |
 | FT-22 | Performance smoke | PERF-01, PERF-02, PERF-03 | 3 | all PASS |
+| FT-23 | BRD gap fixes: district return to the referrer, waiting cases picked up, creator name | GAP-01, GAP-02, GAP-03, GAP-04, GAP-05 | 5 | all PASS |
 
 ## 2. API endpoint to tests
 | Endpoint | Tests | Result |
@@ -61,9 +62,9 @@ No numbered business-requirement document (BRD clause list) was available to thi
 | REVIEW | IntakeE2E, WorkflowPathsE2E | 568 |
 | ISSUE_NOTICE | QueryE2E, SecurityE2E, WorkflowPathsE2E, Flow (helper) | 64 |
 | FLAG_INTERVIEW | WorkflowPathsE2E, Flow (helper) | 29 |
-| FORWARD_DISTRICT | WorkflowPathsE2E, Flow (helper) | 22 |
-| SUBMIT_TO_LEGAL | DocumentE2E, WorkflowPathsE2E, Flow (helper) | 5 |
-| ESCALATE | DbIntegrityE2E, WorkflowPathsE2E, Flow (helper) | 31 |
+| FORWARD_DISTRICT | LaterFeaturesE2E, WorkflowPathsE2E, Flow (helper) | 22 |
+| SUBMIT_TO_LEGAL | DocumentE2E, LaterFeaturesE2E, WorkflowPathsE2E, Flow (helper) | 5 |
+| ESCALATE | DbIntegrityE2E, LaterFeaturesE2E, WorkflowPathsE2E, Flow (helper) | 31 |
 | CANCEL_ALIEN | WorkflowPathsE2E, Flow (helper) | 5 |
 | CANCEL_DEFECT | WorkflowPathsE2E, Flow (helper) | 5 |
 | REJECT | AdminE2E, AsyncE2E, QueryE2E, WorkflowPathsE2E, Flow (helper) | 28 |

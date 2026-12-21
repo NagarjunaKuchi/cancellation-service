@@ -168,7 +168,7 @@ class SecurityE2E extends BaseE2E {
         String id = u.path("id");
         Map<String, Object> row = Db.one("select file_name, object_key from cs_document where id = ?::uuid", id);
         assertThat((String) row.get("file_name")).doesNotContain("/").doesNotContain("\\");
-        assertThat((String) row.get("object_key")).matches("[0-9a-f]{2}/[0-9a-f-]{36}");
+        assertThat((String) row.get("object_key")).matches("staged/[0-9a-f-]{36}");   // staged under a random id until the case exists; never built from the file name
         Api.as(Users.SUBMITTER).get("/documents/{id}/content", "../../etc/passwd").then().statusCode(anyOf(is(400), is(404)));
         Api.as(Users.SUBMITTER).urlEncodingEnabled(false).get("/documents/%2e%2e%2f%2e%2e%2fetc%2fpasswd/content").then().statusCode(anyOf(is(400), is(404)));
     }

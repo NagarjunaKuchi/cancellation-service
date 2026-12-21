@@ -110,7 +110,7 @@ E2E-ADM-08|C|P3|GET /ref-data/{type}|200 empty list for unknown type|-|-
 E2E-REP-01|I|P1|GET /reports/guest-token|401 anonymous, 403 submitter/legal officer/district officer|-|-
 E2E-REP-02|A,L|P2|GET /reports/guest-token|permitted roles get 404 for an unlisted dashboard (or 503 when reports are off); never a token|-|-
 E2E-REP-03|C|P3|GET /reports/guest-token|400 without dashboard|-|-
-E2E-DB-01|F,L|P1|database|Flyway V1, V2, V3 applied, all successful|-|-
+E2E-DB-01|F,L|P1|database|-|database and schema `cancellation`; no Flyway table, nothing in public; 8 tables, 6 reporting views, >= 113 reference rows, workflow v1 present|-
 E2E-DB-02|F|P0|database|second open row for the same identifier rejected (uq_cs_case_open_id)|-|-
 E2E-DB-03|F|P1|database|idempotency-key unique index present, one row per key|-|-
 E2E-DB-04|F,L|P1|database|cs_case_event partitions: at least 12, incl. 6 months ahead|-|-
@@ -119,6 +119,12 @@ E2E-DB-06|F|P2|database|application ids match CSP-yyyy-nnnnnnnnn and are unique|
 E2E-DB-07|F|P2|database|case version = number of applied actions|-|-
 E2E-DB-08|F|P1|database|closed_at set iff status is CLEARED or REVERSAL_APPROVED|-|-
 E2E-DB-09|I,F|P0|service log|expected: no NIN/AIN in the log (KNOWN DEFECT: Hibernate logs the unique-key detail)|-|-
+E2E-DOC-12|A,F,G|P1|POST /documents, POST /cases, GET /documents/{id}/content|200 upload; 201 case; 200 download by the assignee|key staged/<id> before the case, cases/<case id>/<document id> after; state ATTACHED|-
+E2E-GAP-01|A,F|P1|POST /cases/{id}/actions (ESCALATE, FORWARD_DISTRICT, SUBMIT_TO_LEGAL)|200 each|after the district outcome assigned_to = the supervisor who forwarded; owner_id unchanged|-
+E2E-GAP-02|A,F|P1|POST /cases/{id}/actions (FORWARD_DISTRICT, SUBMIT_TO_LEGAL)|200 each|assigned_to = the owner who forwarded|-
+E2E-GAP-03|A,H,F|P1|background job (unassigned-case pickup)|-|a case with no assignee gets one of the two Legal Officers within 90 s; status unchanged|event AUTO_ASSIGN by a system actor
+E2E-GAP-04|A,F|P2|background job (unassigned-case pickup)|-|an assigned case keeps its assignee; no event added|-
+E2E-GAP-05|F|P2|POST /cases|201|created_by = submitter id; created_by_name = the name returned by /me|-
 E2E-FLT-01|K,J|P1|PostgreSQL stop/start|5xx without leaking driver details; recovers with no service restart|case intact after recovery|-
 E2E-FLT-02|K|P2|Keycloak stop/start|previously issued token still accepted (200), no stack trace; new logins work after restart|-|-
 E2E-FLT-03|K,H|P1|PostgreSQL restart|-|outbox rows delivered after restart; no duplicates|-

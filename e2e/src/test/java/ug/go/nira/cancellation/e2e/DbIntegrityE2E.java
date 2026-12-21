@@ -12,11 +12,17 @@ import ug.go.nira.cancellation.e2e.support.*;
 @Tag("db")
 class DbIntegrityE2E extends BaseE2E {
 
-    @Test @DisplayName("E2E-DB-01 Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully")
-    void flyway() {
-        List<Map<String, Object>> h = Db.rows("select version, success from flyway_schema_history where version is not null order by installed_rank");
-        assertThat(h).extracting(x -> x.get("version")).containsExactly("1", "2", "3");
-        assertThat(h).allSatisfy(x -> assertThat(x.get("success")).isEqualTo(true));
+    @Test @DisplayName("E2E-DB-01 the schema was built by the db_scripts (no Flyway): database and schema cancellation, 8 tables, reference data and workflow v1 seeded")
+    void scriptBuiltSchema() {
+        assertThat(Db.count("select count(*) from pg_tables where tablename = 'flyway_schema_history'")).as("Flyway is gone").isZero();
+        assertThat(Db.one("select current_database() as d").get("d")).isEqualTo("cancellation");
+        assertThat(Db.count("select count(*) from pg_namespace where nspname = 'cancellation'")).isEqualTo(1);
+        assertThat(Db.count("select count(*) from pg_tables where schemaname = 'public' and tablename like 'cs\\_%'")).as("nothing in public").isZero();
+        assertThat(Db.count("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'cancellation' and c.relkind in ('r','p') and not c.relispartition and c.relname like 'cs\\_%'"))
+                .as("cs_ref_data, cs_workflow_config, cs_case, cs_stage_record, cs_case_event, cs_document, cs_assignment_cursor, cs_outbox").isEqualTo(8);
+        assertThat(Db.count("select count(*) from cs_ref_data")).as("113 seeded; tests may add and remove their own").isGreaterThanOrEqualTo(113);
+        assertThat(Db.count("select count(*) from cs_workflow_config where version = 1")).isEqualTo(1);
+        assertThat(Db.count("select count(*) from information_schema.views where table_schema = 'cancellation' and table_name like 'v\\_%'")).isEqualTo(6);
     }
 
     @Test @DisplayName("E2E-DB-02 only one open case per identifier: unique partial index rejects a second open row")
@@ -46,7 +52,7 @@ class DbIntegrityE2E extends BaseE2E {
 
     @Test @DisplayName("E2E-DB-05 foreign keys: stage records and documents cannot point at a missing case; events and outbox have no FK (known design gap)")
     void foreignKeys() {
-        List<Map<String, Object>> fk = Db.rows("select conrelid::regclass::text as tbl, confrelid::regclass::text as ref from pg_constraint where contype = 'f' and connamespace = 'public'::regnamespace");
+        List<Map<String, Object>> fk = Db.rows("select conrelid::regclass::text as tbl, confrelid::regclass::text as ref from pg_constraint where contype = 'f' and connamespace = 'cancellation'::regnamespace");
         assertThat(fk).anySatisfy(x -> { assertThat(x.get("tbl")).isEqualTo("cs_stage_record"); assertThat(x.get("ref")).isEqualTo("cs_case"); });
         assertThat(fk).anySatisfy(x -> { assertThat(x.get("tbl")).isEqualTo("cs_document"); assertThat(x.get("ref")).isEqualTo("cs_case"); });
         assertThat(fk.stream().filter(x -> "cs_outbox".equals(x.get("tbl")) || String.valueOf(x.get("tbl")).startsWith("cs_case_event")).count()).as("no FK on outbox/events (documented gap)").isZero();

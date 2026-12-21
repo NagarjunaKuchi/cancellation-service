@@ -1,19 +1,19 @@
 # 09 Test execution report
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
 ## 1. Final quantitative assessment
 | Item | Value |
 |---|---|
-| Modules analysed | 11 main packages, 4 controllers, 3 Flyway migrations, workflow seed, compose stack |
+| Modules analysed | 11 main packages, 4 controllers, database scripts (ddl/dml), workflow seed, compose stack |
 | APIs identified | 18 controller endpoints + 2 actuator route groups (20 rows in 03) |
 | Business workflows identified | 11 (W1-W11 in 04); 25 workflow actions, 16 statuses, 7 stages, 11 queues, 7 roles |
-| Scenarios identified | 123 automated + 15 not automated = 138 |
-| Test cases documented | 123 automated test methods (06) + 15 manual/not-automated entries |
-| Test cases automated | 123 methods = 148 executions with parameterisation |
-| Test cases executed | 148 executions of 123 methods (all methods executed at least once) |
-| Passed | 145 |
+| Scenarios identified | 129 automated + 15 not automated = 144 |
+| Test cases documented | 129 automated test methods (06) + 15 manual/not-automated entries |
+| Test cases automated | 129 methods = 154 executions with parameterisation |
+| Test cases executed | 154 executions of 129 methods (all methods executed at least once) |
+| Passed | 151 |
 | Failed | 3 - all 3 are the known-defect tests that assert the correct behaviour (DB-09, DOC-11, INT-20); unexpected failures: 0 |
 | Blocked / skipped | 0 skipped executions; 15 scenarios could not be automated or run (stubs, no UI test, no TLS, ...) |
 | Missing functionality / testability gaps | see 11 (G-01..G-14) |
@@ -23,36 +23,37 @@
 Counts are computed from the surefire XML of the runs below, not typed by hand. A passing run means the assertions in the test passed against the sandbox; it is not a statement that the product is production ready.
 
 ## 2. Environment
-Linux sandbox, Docker 29.x, OpenJDK 21, Maven 3.9.11; compose services postgres 16, keycloak 26.0, service (built locally from `cancellation-service` HEAD `6d20d8a`), ui (nginx), superset. Service published on 127.0.0.1:18080, Postgres on 127.0.0.1:5433 through `e2e/docker-compose.e2e.yml`; timers every 10 s. Database was not empty before the first run (3 pre-existing cases, still present after the final run: the cleanup only removes `E2E%` data).
+Linux sandbox, Docker 29.x, OpenJDK 21, Maven 3.9.11; compose services postgres 16, keycloak 26.0, service (built locally from `cancellation-service` HEAD `8291ecf`), ui (nginx), superset. Service published on 127.0.0.1:18080, Postgres on 127.0.0.1:5433 through `e2e/docker-compose.e2e.yml`; timers every 10 s. Database was not empty before the first run (3 pre-existing cases, still present after the final run: the cleanup only removes `E2E%` data).
 
 ## 3. Runs (profiles)
 | Profile | Command | Methods | Executions | Passed | Failed | Skipped |
 |---|---|---|---|---|---|---|
-| default | `mvn test` | 114 | 139 | 139 | 0 | 0 |
+| default | `mvn test` | 120 | 145 | 145 | 0 | 0 |
 | defect | `mvn test -De2e.groups=defect -De2e.excludedGroups=none` | 3 | 3 | 0 | 3 | 0 |
 | perf | `... -De2e.groups=perf ...` | 3 | 3 | 3 | 0 | 0 |
 | fault | `... -De2e.groups=fault ...` (stops and restarts postgres/keycloak containers) | 3 | 3 | 3 | 0 | 0 |
-| **total** |  | 123 | 148 | 145 | 3 | 0 |
+| **total** |  | 129 | 154 | 151 | 3 | 0 |
 
 The default run took about 2 minutes (the async class alone about 70 s because it waits for the 10 s timer cycle). Runs were made repeatedly while developing; the numbers above are from the **final** run of each profile, made after the last change to the test code.
 
 ## 4. Per class (final run of each profile)
 | Profile | Class | Executions | Passed | Failed | Skipped | Seconds |
 |---|---|---|---|---|---|---|
-| default | AdminE2E | 9 | 9 | 0 | 0 | 2.26 |
-| default | AsyncE2E | 7 | 7 | 0 | 0 | 72.383 |
-| default | DbIntegrityE2E | 8 | 8 | 0 | 0 | 0.709 |
-| default | DocumentE2E | 10 | 10 | 0 | 0 | 1.161 |
-| default | IntakeE2E | 22 | 22 | 0 | 0 | 14.241 |
-| default | QueryE2E | 10 | 10 | 0 | 0 | 1.979 |
-| default | ReportsE2E | 3 | 3 | 0 | 0 | 0.084 |
-| default | SecurityE2E | 39 | 39 | 0 | 0 | 2.166 |
-| default | WorkflowPathsE2E | 31 | 31 | 0 | 0 | 11.495 |
-| defect | DbIntegrityE2E | 1 | 0 | 1 | 0 | 0.677 |
-| defect | DocumentE2E | 1 | 0 | 1 | 0 | 0.354 |
-| defect | IntakeE2E | 1 | 0 | 1 | 0 | 4.68 |
-| perf | PerfSmokeE2E | 3 | 3 | 0 | 0 | 12.537 |
-| fault | ResilienceE2E | 3 | 3 | 0 | 0 | 32.061 |
+| default | AdminE2E | 9 | 9 | 0 | 0 | 2.895 |
+| default | AsyncE2E | 7 | 7 | 0 | 0 | 80.097 |
+| default | DbIntegrityE2E | 8 | 8 | 0 | 0 | 1.051 |
+| default | DocumentE2E | 10 | 10 | 0 | 0 | 1.954 |
+| default | IntakeE2E | 22 | 22 | 0 | 0 | 23.087 |
+| default | LaterFeaturesE2E | 6 | 6 | 0 | 0 | 33.6 |
+| default | QueryE2E | 10 | 10 | 0 | 0 | 3.446 |
+| default | ReportsE2E | 3 | 3 | 0 | 0 | 0.114 |
+| default | SecurityE2E | 39 | 39 | 0 | 0 | 2.912 |
+| default | WorkflowPathsE2E | 31 | 31 | 0 | 0 | 17.174 |
+| defect | DbIntegrityE2E | 1 | 0 | 1 | 0 | 0.642 |
+| defect | DocumentE2E | 1 | 0 | 1 | 0 | 0.355 |
+| defect | IntakeE2E | 1 | 0 | 1 | 0 | 2.576 |
+| perf | PerfSmokeE2E | 3 | 3 | 0 | 0 | 14.748 |
+| fault | ResilienceE2E | 3 | 3 | 0 | 0 | 28.476 |
 
 ## 5. Per module
 | Module | Methods | Executions | Passed | Failed |
@@ -60,7 +61,8 @@ The default run took about 2 minutes (the async class alone about 70 s because i
 | Administration | 9 | 9 | 9 | 0 |
 | Case intake | 20 | 23 | 22 | 1 |
 | Database integrity | 9 | 9 | 8 | 1 |
-| Documents | 11 | 11 | 10 | 1 |
+| Documents | 12 | 12 | 11 | 1 |
+| Later features (BRD gap fixes) | 5 | 5 | 5 | 0 |
 | Performance smoke | 3 | 3 | 3 | 0 |
 | Reports | 3 | 3 | 3 | 0 |
 | Resilience | 3 | 3 | 3 | 0 |
@@ -68,7 +70,7 @@ The default run took about 2 minutes (the async class alone about 70 s because i
 | Security | 18 | 39 | 39 | 0 |
 | Timers and outbox | 7 | 7 | 7 | 0 |
 | Workflow actions | 30 | 31 | 31 | 0 |
-Priority mix of the 123 methods: P0: 44, P1: 59, P2: 18, P3: 2.
+Priority mix of the 129 methods: P0: 44, P1: 63, P2: 20, P3: 2.
 
 ## 6. Failures
 | Test | What it asserts | Observed | Defect |
@@ -79,7 +81,7 @@ Priority mix of the 123 methods: P0: 44, P1: 59, P2: 18, P3: 2.
 These three tests encode the **correct** behaviour and fail because of confirmed service defects. They are tagged `defect` and excluded from the default run so the default run stays a regression signal; they should be moved back into the default profile when the defects are fixed.
 
 ## 7. Observations printed by tests (recorded, not judged)
-- `OBSERVATION E2E-ADM-04b: validate(queues=[]) errors=[] warnings=[Intake: notification event STOP_LIST_SUBMITTED has no template, so no message will be sent, Action CANCEL_ALIEN: marked derived (working decision, not in BRD 8.2) -`
+- `OBSERVATION E2E-ADM-04b: validate(queues=[]) errors=[] warnings=[Intake: notification event STOP_LIST_SUBMITTED has no template, so no message will be sent, Action CANCEL_ALIEN: marked derived (working decision, not in BRD 8.2) - `
 - `OBSERVATION E2E-DOC-08: other legal officer reading an attached document -> HTTP 200`
 - `OBSERVATION E2E-FLT-01: during DB outage /actuator/health=-1 /actuator/health/readiness=200`
 - `OBSERVATION E2E-FLT-02: /me with a previously issued token while Keycloak is down -> HTTP 200`
@@ -90,15 +92,20 @@ These three tests encode the **correct** behaviour and fail because of confirmed
 - `OBSERVATION E2E-REP-02: supervisor -> HTTP 404 NOT_FOUND`
 - `OBSERVATION E2E-WF-15: supervisor acting on another officer's case -> HTTP 403`
 - `OBSERVATION E2E-WF-28: a CANCELLED NIN cannot be stop-listed again until the case reaches CLEARED/REVERSAL_APPROVED`
-- `PERF E2E-PERF-02 n=20 p95=762ms max=792ms`
-- `PERF E2E-PERF-01 n=40 p50=319ms p95=383ms max=384ms`
+- `PERF E2E-PERF-02 n=20 p95=1423ms max=1449ms`
+- `PERF E2E-PERF-01 n=40 p50=266ms p95=346ms max=358ms`
 Performance numbers come from one run on a laptop-class sandbox with one service instance and prove nothing about capacity.
 
 ## 8. Existing tests (run for baseline, unchanged)
 | Class | Tests | Failures | Errors | Skipped |
 |---|---|---|---|---|
-| WorkflowIT | 13 | 0 | 0 | 0 |
-| ApiSecurityIT | 5 | 0 | 0 | 0 |
+| ApiSecurityIT | 4 | 0 | 0 | 0 |
+| WorkflowIT | 12 | 0 | 0 | 0 |
+| MosipNotifierTest | 6 | 0 | 0 | 0 |
+| NsisGatewaysTest | 13 | 0 | 0 | 0 |
+| WorkflowIT | 23 | 0 | 0 | 0 |
+| S3ObjectStoreIT | 3 | 0 | 0 | 3 |
+| ApiSecurityIT | 7 | 0 | 0 | 0 |
 | WorkflowValidatorTest | 7 | 0 | 0 | 0 |
 Run with `CS_TEST_DB_URL/USER/PASSWORD` pointing at the sandbox Postgres and `JAVA_TOOL_OPTIONS=-Duser.timezone=UTC`. Each run creates its own schema (`it_...`, `sec_...`); two leftover schemas from this run were dropped by hand.
 

@@ -1,0 +1,2 @@
+OBSERVATION E2E-FLT-01: during DB outage /actuator/health=-1 /actuator/health/readiness=200
+OBSERVATION E2E-FLT-02: /me with a previously issued token while Keycloak is down -> HTTP 200

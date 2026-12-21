@@ -1,7 +1,7 @@
 # E2E test documentation - index
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
 | # | Artifact | File |
 |---|---|---|
@@ -18,5 +18,5 @@
 | 11 | Missing functionality and testability gaps | `11-missing-functionality-and-testability-gaps.md` |
 | 12 | Test execution README | `../README.md` |
 
-Headline (full table in 09): 123 automated test methods, 148 executions, 145 passed, 3 failed (the 3 known-defect tests), 0 skipped; 15 scenarios not automated.
+Headline (full table in 09): 129 automated test methods, 154 executions, 151 passed, 3 failed (the 3 known-defect tests), 0 skipped; 15 scenarios not automated.
 `catalog.json` is the machine-readable catalogue the documents are generated from; `evidence/` holds the raw material (surefire XML of each profile, workflow definition read from the running service, executed-transition counts).

@@ -1,9 +1,9 @@
 # 06 Detailed test cases
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
-123 automated test methods (148 executions with parameterisation) plus 15 identified-but-not-automated scenarios (end of file). Priority scale: P0 = must never regress (data loss, security, core flow), P1 = important behaviour, P2 = edge or secondary, P3 = cosmetic or low risk. "Execution steps" point to the Java method, which is the authoritative, executable step list; steps are not duplicated in prose to avoid drift.
+129 automated test methods (154 executions with parameterisation) plus 15 identified-but-not-automated scenarios (end of file). Priority scale: P0 = must never regress (data loss, security, core flow), P1 = important behaviour, P2 = edge or secondary, P3 = cosmetic or low risk. "Execution steps" point to the Java method, which is the authoritative, executable step list; steps are not duplicated in prose to avoid drift.
 
 The same data is in `NIRA_Cancellation_E2E_Test_Catalog.xlsx` (sheet *Test cases*).
 
@@ -311,19 +311,19 @@ The same data is in `NIRA_Cancellation_E2E_Test_Catalog.xlsx` (sheet *Test cases
 | Automation status | Automated - default profile |
 | Last result | **PASS** (1 execution(s)) |
 
-### E2E-DB-01 - Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully
+### E2E-DB-01 - the schema was built by the db_scripts (no Flyway): database and schema cancellation, 8 tables, reference data and workflow v1 seeded
 | Field | Value |
 |---|---|
 | Module | Database integrity |
-| Feature | Flyway history |
+| Feature | the schema was built by the db_scripts (no Flyway) |
 | Test type | Database, Configuration / deployment |
 | Priority | P1 |
 | Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
 | Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
-| Execution steps | Executable specification: `DbIntegrityE2E#flyway` (1 execution(s)). Summary: Flyway history: V1 schema, V2 reference data, V3 workflow seed all applied successfully |
+| Execution steps | Executable specification: `DbIntegrityE2E#scriptBuiltSchema` (1 execution(s)). Summary: the schema was built by the db_scripts (no Flyway): database and schema cancellation, 8 tables, reference data and workflow v1 seeded |
 | API / component | database |
-| Expected HTTP status / response | Flyway V1, V2, V3 applied, all successful |
-| Expected DB state | - |
+| Expected HTTP status / response | - |
+| Expected DB state | database and schema `cancellation`; no Flyway table, nothing in public; 8 tables, 6 reporting views, >= 113 reference rows, workflow v1 present |
 | Expected events / side effects | - |
 | Validation | Assertions in the test method |
 | Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
@@ -691,6 +691,25 @@ The same data is in `NIRA_Cancellation_E2E_Test_Catalog.xlsx` (sheet *Test cases
 | Automation status | Automated - known-defect profile (expected to fail until fixed) |
 | Last result | **FAIL (known defect)** (1 execution(s)) |
 
+### E2E-DOC-12 - a document is stored under staged/<id> until the case exists, then moved to cases/<case id>/<document id> and still downloads
+| Field | Value |
+|---|---|
+| Module | Documents |
+| Feature | a document is stored under staged/<id> until the case exists, then moved to cases/<case id |
+| Test type | Functional, Database, Integration |
+| Priority | P1 |
+| Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
+| Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
+| Execution steps | Executable specification: `LaterFeaturesE2E#documentKeyMovesWithTheCase` (1 execution(s)). Summary: a document is stored under staged/<id> until the case exists, then moved to cases/<case id>/<document id> and still downloads |
+| API / component | POST /documents, POST /cases, GET /documents/{id}/content |
+| Expected HTTP status / response | 200 upload; 201 case; 200 download by the assignee |
+| Expected DB state | key staged/<id> before the case, cases/<case id>/<document id> after; state ATTACHED |
+| Expected events / side effects | - |
+| Validation | Assertions in the test method |
+| Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
+| Automation status | Automated - default profile |
+| Last result | **PASS** (1 execution(s)) |
+
 ### E2E-FLT-01 - database outage: overall health goes DOWN, API answers with a server error (not a hang or 2xx), full recovery without restarting the service, data intact
 | Field | Value |
 |---|---|
@@ -746,6 +765,101 @@ The same data is in `NIRA_Cancellation_E2E_Test_Catalog.xlsx` (sheet *Test cases
 | Validation | Assertions in the test method |
 | Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
 | Automation status | Automated - fault profile |
+| Last result | **PASS** (1 execution(s)) |
+
+### E2E-GAP-01 - a district referral returns to the officer who sent it (the supervisor), not to the case owner
+| Field | Value |
+|---|---|
+| Module | Later features (BRD gap fixes) |
+| Feature | a district referral returns to the officer who sent it (the supervisor), not to the case o |
+| Test type | Functional, Database |
+| Priority | P1 |
+| Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
+| Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
+| Execution steps | Executable specification: `LaterFeaturesE2E#districtReturnsToReferrer` (1 execution(s)). Summary: a district referral returns to the officer who sent it (the supervisor), not to the case owner |
+| API / component | POST /cases/{id}/actions (ESCALATE, FORWARD_DISTRICT, SUBMIT_TO_LEGAL) |
+| Expected HTTP status / response | 200 each |
+| Expected DB state | after the district outcome assigned_to = the supervisor who forwarded; owner_id unchanged |
+| Expected events / side effects | - |
+| Validation | Assertions in the test method |
+| Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
+| Automation status | Automated - default profile |
+| Last result | **PASS** (1 execution(s)) |
+
+### E2E-GAP-02 - a district referral sent by the owner returns to the owner
+| Field | Value |
+|---|---|
+| Module | Later features (BRD gap fixes) |
+| Feature | a district referral sent by the owner returns to the owner |
+| Test type | Functional, Database |
+| Priority | P1 |
+| Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
+| Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
+| Execution steps | Executable specification: `LaterFeaturesE2E#districtReturnsToOwnerWhenOwnerSent` (1 execution(s)). Summary: a district referral sent by the owner returns to the owner |
+| API / component | POST /cases/{id}/actions (FORWARD_DISTRICT, SUBMIT_TO_LEGAL) |
+| Expected HTTP status / response | 200 each |
+| Expected DB state | assigned_to = the owner who forwarded |
+| Expected events / side effects | - |
+| Validation | Assertions in the test method |
+| Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
+| Automation status | Automated - default profile |
+| Last result | **PASS** (1 execution(s)) |
+
+### E2E-GAP-03 - a case that is waiting for an officer is given to the next active officer by the background job, and the event log shows it
+| Field | Value |
+|---|---|
+| Module | Later features (BRD gap fixes) |
+| Feature | a case that is waiting for an officer is given to the next active officer by the backgroun |
+| Test type | Functional, Messaging / event-driven, Database |
+| Priority | P1 |
+| Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
+| Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
+| Execution steps | Executable specification: `LaterFeaturesE2E#waitingCaseIsPickedUp` (1 execution(s)). Summary: a case that is waiting for an officer is given to the next active officer by the background job, and the event log shows it |
+| API / component | background job (unassigned-case pickup) |
+| Expected HTTP status / response | - |
+| Expected DB state | a case with no assignee gets one of the two Legal Officers within 90 s; status unchanged |
+| Expected events / side effects | event AUTO_ASSIGN by a system actor |
+| Validation | Assertions in the test method |
+| Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
+| Automation status | Automated - default profile |
+| Last result | **PASS** (1 execution(s)) |
+
+### E2E-GAP-04 - an assigned case is not touched by the pickup job
+| Field | Value |
+|---|---|
+| Module | Later features (BRD gap fixes) |
+| Feature | an assigned case is not touched by the pickup job |
+| Test type | Functional, Database |
+| Priority | P2 |
+| Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
+| Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
+| Execution steps | Executable specification: `LaterFeaturesE2E#assignedCaseIsLeftAlone` (1 execution(s)). Summary: an assigned case is not touched by the pickup job |
+| API / component | background job (unassigned-case pickup) |
+| Expected HTTP status / response | - |
+| Expected DB state | an assigned case keeps its assignee; no event added |
+| Expected events / side effects | - |
+| Validation | Assertions in the test method |
+| Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
+| Automation status | Automated - default profile |
+| Last result | **PASS** (1 execution(s)) |
+
+### E2E-GAP-05 - the creator's readable name is stored with the case, next to the creator id
+| Field | Value |
+|---|---|
+| Module | Later features (BRD gap fixes) |
+| Feature | the creator's readable name is stored with the case, next to the creator id |
+| Test type | Database |
+| Priority | P2 |
+| Preconditions | Stack up (compose + E2E overlay); users from realm `nira`; token via client `cancellation-e2e` |
+| Test data | Generated per run: NIN `E2EN`+10 hex / AIN `E2EA`+10 hex, small valid PDF/PNG/JPG, mandatory documents read from reference data |
+| Execution steps | Executable specification: `LaterFeaturesE2E#createdByName` (1 execution(s)). Summary: the creator's readable name is stored with the case, next to the creator id |
+| API / component | POST /cases |
+| Expected HTTP status / response | 201 |
+| Expected DB state | created_by = submitter id; created_by_name = the name returned by /me |
+| Expected events / side effects | - |
+| Validation | Assertions in the test method |
+| Cleanup | Suite-wide listener deletes rows with id_value `E2E%`, file names `e2e-%` and ref type `E_TYPE_TEST`; events are append-only and remain |
+| Automation status | Automated - default profile |
 | Last result | **PASS** (1 execution(s)) |
 
 ### E2E-INT-01 - submit NIN: 201, persisted case, events, documents, outbox

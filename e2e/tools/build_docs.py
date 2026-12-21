@@ -20,7 +20,7 @@ assert set(EXP) == set(byid)
 TYPE = {'A': 'Functional', 'B': 'Positive', 'C': 'Negative', 'D': 'Boundary', 'E': 'API', 'F': 'Database', 'G': 'Integration', 'H': 'Messaging / event-driven',
         'I': 'Security', 'J': 'Performance / reliability', 'K': 'Fault injection', 'L': 'Configuration / deployment'}
 MODULE = {'INT': 'Case intake', 'SEC': 'Security', 'DOC': 'Documents', 'WF': 'Workflow actions', 'Q': 'Search and queues', 'ASY': 'Timers and outbox',
-          'ADM': 'Administration', 'REP': 'Reports', 'DB': 'Database integrity', 'FLT': 'Resilience', 'PERF': 'Performance smoke'}
+          'ADM': 'Administration', 'REP': 'Reports', 'DB': 'Database integrity', 'FLT': 'Resilience', 'PERF': 'Performance smoke', 'GAP': 'Later features (BRD gap fixes)'}
 def mod(i): return MODULE[i.split('-')[1]]
 
 def profile_of(c):
@@ -87,7 +87,7 @@ def table(head, rows):
     return '\n'.join(out)
 
 HEADER = f"""> Generated {TODAY} by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 """
 
 # ================================================================ 01 repository analysis
@@ -101,7 +101,7 @@ w('01-repository-analysis-report.md', f"""
 
 {HEADER}
 ## 1. What was analysed
-Repository `NagarjunaKuchi/cancellation-service` (HEAD `6d20d8a`), plus the sibling repositories needed to run it: `cancellation-design` (docs + `deploy/` Docker Compose) and `cancellation-ui` (Angular). Only `cancellation-service` was analysed for test design; the UI was used only as the browser-facing proxy. The MVS repositories mentioned in earlier work are reference material and were not tested.
+Repository `NagarjunaKuchi/cancellation-service` (HEAD `8291ecf`), plus the sibling repositories needed to run it: `cancellation-design` (docs + `deploy/` Docker Compose) and `cancellation-ui` (Angular). Only `cancellation-service` was analysed for test design; the UI was used only as the browser-facing proxy. The MVS repositories mentioned in earlier work are reference material and were not tested.
 
 ## 2. Service at a glance (measured)
 | Item | Value |
@@ -109,7 +109,7 @@ Repository `NagarjunaKuchi/cancellation-service` (HEAD `6d20d8a`), plus the sibl
 | Language / runtime | Java 21, Spring Boot 4.x (starter-parent), Maven |
 | Main source files | 74 `.java`, about 2,938 lines |
 | Controllers / REST endpoints | 4 controllers, 18 endpoints (see 03) |
-| Persistence | PostgreSQL 16, Spring Data JPA, `ddl-auto: validate`, Flyway V1 schema / V2 reference data / V3 workflow seed |
+| Persistence | PostgreSQL 16, Spring Data JPA, `ddl-auto: validate`, schema built by hand-run scripts (`db_scripts/nira_cancellation`, no Flyway) |
 | Tables | 9 `CREATE TABLE` in V1 (case, case event [partitioned], stage record, document, outbox, workflow config, reference data, ...) |
 | Security | Keycloak JWT resource server, role-mapped; actuator restricted |
 | Messaging | none (no Kafka/AMQP). Asynchrony = transactional outbox + scheduled timers |
@@ -120,7 +120,7 @@ Repository `NagarjunaKuchi/cancellation-service` (HEAD `6d20d8a`), plus the sibl
 {table(['Package','Files','Role'], [(p, n, r) for p, n, r in main_pkgs])}
 
 ## 4. Modules analysed
-11 main packages (above), the Flyway migrations (3), the workflow seed (`src/main/resources/workflow`), `application.yml`, `Dockerfile`, and the deployment compose stack in `cancellation-design/deploy`.
+11 main packages (above), the database scripts (`db_scripts/nira_cancellation`), the workflow seed (`dml/cancellation-cs_workflow_config.sql`), `application.yml`, `Dockerfile`, and the deployment compose stack in `cancellation-design/deploy`.
 
 ## 5. Key behaviours discovered by reading and by running
 - **Create case** is one transaction: validation, identity lookup (stub), duplicate check (unique partial index `uq_cs_case_open_id`), mandatory SUBMISSION documents, round-robin assignment, event `SUBMIT`, automatic `REVIEW`, outbox rows.
@@ -344,7 +344,7 @@ FEATURES = [
  ('FT-01','Case intake and validation',[f'E2E-INT-{i:02d}' for i in (1,2,3,5,6,7,8,9,10,11,17,18)]),
  ('FT-02','Duplicate prevention (one open case per NIN/AIN)',['E2E-INT-11','E2E-INT-12','E2E-INT-15','E2E-DB-02','E2E-WF-28']),
  ('FT-03','Idempotent submission',['E2E-INT-14','E2E-INT-16','E2E-DB-03']),
- ('FT-04','Mandatory documents and document handling',['E2E-INT-13','E2E-DOC-01','E2E-DOC-02','E2E-DOC-03','E2E-DOC-04','E2E-DOC-05','E2E-DOC-06','E2E-DOC-09','E2E-DOC-10','E2E-INT-20']),
+ ('FT-04','Mandatory documents and document handling',['E2E-INT-13','E2E-DOC-01','E2E-DOC-02','E2E-DOC-03','E2E-DOC-04','E2E-DOC-05','E2E-DOC-06','E2E-DOC-09','E2E-DOC-10','E2E-DOC-12','E2E-INT-20']),
  ('FT-05','Document access control',['E2E-DOC-07','E2E-DOC-08','E2E-DOC-11','E2E-SEC-14']),
  ('FT-06','Assignment (round robin, reassign)',['E2E-INT-03','E2E-INT-04','E2E-WF-25','E2E-PERF-02']),
  ('FT-07','Workflow actions, guards and statuses',[f'E2E-WF-{i:02d}' for i in range(1,23) if i not in (14,15,16)]+['E2E-WF-23','E2E-WF-23b','E2E-WF-24','E2E-WF-29']),
@@ -363,6 +363,7 @@ FEATURES = [
  ('FT-20','Database schema integrity',['E2E-DB-01','E2E-DB-04','E2E-DB-05','E2E-DB-06','E2E-DB-08']),
  ('FT-21','Resilience',['E2E-FLT-01','E2E-FLT-02','E2E-FLT-03']),
  ('FT-22','Performance smoke',['E2E-PERF-01','E2E-PERF-02','E2E-PERF-03']),
+ ('FT-23','BRD gap fixes: district return to the referrer, waiting cases picked up, creator name',['E2E-GAP-01','E2E-GAP-02','E2E-GAP-03','E2E-GAP-04','E2E-GAP-05']),
 ]
 for f in FEATURES:
     for t in f[2]: assert t in byid, (f[0], t)
@@ -412,7 +413,7 @@ perf = open(os.path.join(RES, 'perf', 'numbers.txt')).read().strip().splitlines(
 failed = [c for c in cat if result(c).startswith('FAIL')]
 unexpected = [c for c in failed if 'defect' not in c['tags']]
 ASSESS = [
- ('Modules analysed', '11 main packages, 4 controllers, 3 Flyway migrations, workflow seed, compose stack'),
+ ('Modules analysed', '11 main packages, 4 controllers, database scripts (ddl/dml), workflow seed, compose stack'),
  ('APIs identified', '18 controller endpoints + 2 actuator route groups (20 rows in 03)'),
  ('Business workflows identified', '11 (W1-W11 in 04); 25 workflow actions, 16 statuses, 7 stages, 11 queues, 7 roles'),
  ('Scenarios identified', f'{len(cat)} automated + {len(NOT_AUTOMATED)} not automated = {len(cat)+len(NOT_AUTOMATED)}'),
@@ -436,7 +437,7 @@ w('09-test-execution-report.md', f"""
 Counts are computed from the surefire XML of the runs below, not typed by hand. A passing run means the assertions in the test passed against the sandbox; it is not a statement that the product is production ready.
 
 ## 2. Environment
-Linux sandbox, Docker {'29.x'}, OpenJDK 21, Maven 3.9.11; compose services postgres 16, keycloak 26.0, service (built locally from `cancellation-service` HEAD `6d20d8a`), ui (nginx), superset. Service published on 127.0.0.1:18080, Postgres on 127.0.0.1:5433 through `e2e/docker-compose.e2e.yml`; timers every 10 s. Database was not empty before the first run (3 pre-existing cases, still present after the final run: the cleanup only removes `E2E%` data).
+Linux sandbox, Docker {'29.x'}, OpenJDK 21, Maven 3.9.11; compose services postgres 16, keycloak 26.0, service (built locally from `cancellation-service` HEAD `8291ecf`), ui (nginx), superset. Service published on 127.0.0.1:18080, Postgres on 127.0.0.1:5433 through `e2e/docker-compose.e2e.yml`; timers every 10 s. Database was not empty before the first run (3 pre-existing cases, still present after the final run: the cleanup only removes `E2E%` data).
 
 ## 3. Runs (profiles)
 {table(['Profile','Command','Methods','Executions','Passed','Failed','Skipped'], [
@@ -479,7 +480,7 @@ See 05 section 3 and 11. In particular: no browser/UI test, no TLS, no real inte
 DEFECTS = [
  ('D-01','Medium','`UPLOAD_MAX_FILES` (10) is never enforced; a case was created with 12 files','E2E-INT-20','Unbounded number of attachments per case/action; storage and review burden','Enforce the setting in case creation and action documents (not changed: instructions forbid editing production code to make tests pass)'),
  ('D-02','Medium','A staged document uploaded by user A can be attached to a case by user B (uploader is not checked on attach)','E2E-DOC-11','Needs the document UUID (random), so exploitation is hard, but it breaks the ownership rule that download enforces','Check `uploaded_by == actor` when attaching'),
- ('D-03','Medium','The full NIN/AIN is written to the service log: Hibernate\'s JDBC error logger prints the unique-key detail `Key (id_type, id_value)=(NIN, ...)` on a duplicate submission, even after the service\'s own log line was fixed in `6d20d8a`','E2E-DB-09','Personal identifier in logs','Not verified: lowering/disabling `org.hibernate.orm.jdbc.error` logging or catching the violation before it is logged'),
+ ('D-03','Medium','The full NIN/AIN is written to the service log: Hibernate\'s JDBC error logger prints the unique-key detail `Key (id_type, id_value)=(NIN, ...)` on a duplicate submission, even after the service\'s own log line was fixed in `8291ecf`','E2E-DB-09','Personal identifier in logs','Not verified: lowering/disabling `org.hibernate.orm.jdbc.error` logging or catching the violation before it is logged'),
 ]
 RISKS = [
  ('R-01','High (business)','CANCELLED, AUTO_CANCELLED and REVERSAL_REJECTED are not terminal, so those cases stay open and block any new stop-listing of the same NIN/AIN','E2E-WF-28','Confirm with the client whether this is intended'),
@@ -510,7 +511,7 @@ Severity is my judgement. **Confirmed defects** have a failing automated test th
 {table(['ID','Rating','Description','Evidence','Suggested direction'], RISKS)}
 
 ## 3. Fixed earlier in this engagement (before the suite existed)
-`db6d1bf` type-mismatch parameters answer 400; `44583d2` missing notification template is a validator warning; `fedebbc` length validation of contact/free-text fields answers 422 instead of a database error; `6d20d8a` the service no longer logs the database DETAIL line (D-03 shows another logger still does). E2E-INT-08 now guards the length validation.
+`db6d1bf` type-mismatch parameters answer 400; `44583d2` missing notification template is a validator warning; `fedebbc` length validation of contact/free-text fields answers 422 instead of a database error; `8291ecf` the service no longer logs the database DETAIL line (D-03 shows another logger still does). E2E-INT-08 now guards the length validation.
 
 ## 4. Things I could not judge
 Whether the business rules above are right; whether Superset, the real identity register or the notifier behave differently from the stubs; behaviour with more than one service instance; real-world volumes.

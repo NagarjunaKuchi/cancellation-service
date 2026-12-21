@@ -2,7 +2,7 @@
 
 Black-box tests that drive the **running** stack over HTTP (through the UI's nginx proxy, with real Keycloak tokens) and verify persisted state with JDBC. Java 21, JUnit 5, REST Assured, AssertJ, Awaitility. It is a separate Maven project and does not change or replace the service's own tests in `../src/test`.
 
-Documentation (analysis, scenarios, 123 test cases, traceability, execution report, defects, gaps) is in [`docs/`](docs/00-index.md).
+Documentation (analysis, scenarios, 129 test cases, traceability, execution report, defects, gaps) is in [`docs/`](docs/00-index.md).
 
 > **Safety.** The suite creates and deletes data (`E2E...` identifiers), edits one reference setting temporarily, publishes one workflow version, and - in the `fault` profile - **stops containers**. Run it only against a throw-away local stack. Never point it at a shared, staging or production environment.
 

@@ -1,7 +1,7 @@
 # 10 Defect and risk report
 
-> Generated 2026-12-15 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
-> Environment: local Docker Compose sandbox (service built from commit `6d20d8a`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
+> Generated 2026-12-21 by `e2e/tools/build_docs.py` from the test sources and the surefire results of the runs described in `09-test-execution-report.md`.
+> Environment: local Docker Compose sandbox (service built from commit `8291ecf`), **not** a shared, staging or production environment. Working decisions in the design are **not client-confirmed**.
 
 Severity is my judgement. **Confirmed defects** have a failing automated test that asserts the correct behaviour. **Risks and observations** are behaviours that a test recorded or that were inferred; they may be intended and need a business or architecture decision. No production code was modified to make tests pass.
 
@@ -10,7 +10,7 @@ Severity is my judgement. **Confirmed defects** have a failing automated test th
 |---|---|---|---|---|---|
 | D-01 | Medium | `UPLOAD_MAX_FILES` (10) is never enforced; a case was created with 12 files | E2E-INT-20 | Unbounded number of attachments per case/action; storage and review burden | Enforce the setting in case creation and action documents (not changed: instructions forbid editing production code to make tests pass) |
 | D-02 | Medium | A staged document uploaded by user A can be attached to a case by user B (uploader is not checked on attach) | E2E-DOC-11 | Needs the document UUID (random), so exploitation is hard, but it breaks the ownership rule that download enforces | Check `uploaded_by == actor` when attaching |
-| D-03 | Medium | The full NIN/AIN is written to the service log: Hibernate's JDBC error logger prints the unique-key detail `Key (id_type, id_value)=(NIN, ...)` on a duplicate submission, even after the service's own log line was fixed in `6d20d8a` | E2E-DB-09 | Personal identifier in logs | Not verified: lowering/disabling `org.hibernate.orm.jdbc.error` logging or catching the violation before it is logged |
+| D-03 | Medium | The full NIN/AIN is written to the service log: Hibernate's JDBC error logger prints the unique-key detail `Key (id_type, id_value)=(NIN, ...)` on a duplicate submission, even after the service's own log line was fixed in `8291ecf` | E2E-DB-09 | Personal identifier in logs | Not verified: lowering/disabling `org.hibernate.orm.jdbc.error` logging or catching the violation before it is logged |
 
 ## 2. Risks and observations
 | ID | Rating | Description | Evidence | Suggested direction |
@@ -30,7 +30,7 @@ Severity is my judgement. **Confirmed defects** have a failing automated test th
 | R-13 | Info | After publishing a workflow the old definition may still be used for up to about 5 s (cache) | E2E-ADM-06 | Document |
 
 ## 3. Fixed earlier in this engagement (before the suite existed)
-`db6d1bf` type-mismatch parameters answer 400; `44583d2` missing notification template is a validator warning; `fedebbc` length validation of contact/free-text fields answers 422 instead of a database error; `6d20d8a` the service no longer logs the database DETAIL line (D-03 shows another logger still does). E2E-INT-08 now guards the length validation.
+`db6d1bf` type-mismatch parameters answer 400; `44583d2` missing notification template is a validator warning; `fedebbc` length validation of contact/free-text fields answers 422 instead of a database error; `8291ecf` the service no longer logs the database DETAIL line (D-03 shows another logger still does). E2E-INT-08 now guards the length validation.
 
 ## 4. Things I could not judge
 Whether the business rules above are right; whether Superset, the real identity register or the notifier behave differently from the stubs; behaviour with more than one service instance; real-world volumes.
