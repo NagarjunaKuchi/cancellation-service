@@ -16,7 +16,7 @@ Controllers hold no business logic; each request goes controller, service interf
 | `service` | Service interfaces (`CaseService`, `ActionService`, `QueueService`, `DocumentService`, `WorkflowAdminService`, ...) |
 | `service.impl` | Implementations. `ActionServiceImpl` is the workflow engine: it reads the case's pinned workflow definition and applies an action |
 | `repository` | Spring Data JPA repositories (derived queries, JPQL, Specifications; native SQL only for `SKIP LOCKED`, advisory locks and sequences) |
-| `domain` | JPA entities; Hibernate validates them against the schema built by the db/ scripts at startup (`ddl-auto: validate`) |
+| `domain` | JPA entities; Hibernate validates them against the schema built by the db_scripts/nira_cancellation scripts at startup (`ddl-auto: validate`) |
 | `dto` | Request and response records; entities never leave the service layer |
 | `scheduler` | Triggers for the outbox and the timers; the work is in the services |
 | `workflow`, `security`, `integration`, `storage`, `common` | Workflow definition model and validator, JWT/role mapping, outbound ports, document store port, error handling |

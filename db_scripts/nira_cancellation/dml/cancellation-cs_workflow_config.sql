@@ -1,6 +1,13 @@
--- 03_dml_workflow_seed.sql: DML - workflow definition v1 (ACTIVE)
--- Run once, in file order, as one transaction (see db/README.md). The next line fails if this script was already run.
-INSERT INTO cs_db_script_log (script) VALUES ('03_dml_workflow_seed.sql');
+-- -------------------------------------------------------------------------------------------------
+-- Database Name: nira_cancellation
+-- Object Name  : cs_workflow_config (seed)
+-- Purpose      : Workflow definition v1, state ACTIVE. Loaded once on an empty database.
+--
+-- Created      : Dec-2026 (initial seed)
+--
+-- Modified Date        Comments / Remarks
+-- ------------------------------------------------------------------------------------------
+-- ------------------------------------------------------------------------------------------
 
 -- Seed workflow definition v1 (generated from workflow/workflow-v1.json by tools/build_workflow.py + gen_v3.py).
 -- Items flagged "derived": true are working decisions, NOT client-confirmed (see design CL-14).
