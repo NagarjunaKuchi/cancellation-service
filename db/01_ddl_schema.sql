@@ -1,3 +1,7 @@
+-- 01_ddl_schema.sql: DDL - sequence, tables, constraints, indexes, append-only trigger, reporting role
+-- Run once, in file order, as one transaction (see db/README.md). The next line fails if this script was already run.
+INSERT INTO cs_db_script_log (script) VALUES ('01_ddl_schema.sql');
+
 -- NIRA Cancellation Services - core schema
 -- Design: current state (cs_case) + generic stage records + append-only event log.
 -- Workflow rules, reasons, templates and timers are DATA (cs_workflow_config, cs_ref_data).

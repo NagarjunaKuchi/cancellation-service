@@ -1,3 +1,7 @@
+-- 06_ddl_reporting_views.sql: DDL - reporting views
+-- Run once, in file order, as one transaction (see db/README.md). The next line fails if this script was already run.
+INSERT INTO cs_db_script_log (script) VALUES ('06_ddl_reporting_views.sql');
+
 -- Statistics views for the dashboards. They carry NO NIN/AIN and no application id: counts and breakdowns only.
 CREATE VIEW v_rpt_submissions AS
 SELECT c.created_at::date                          AS submitted_on,

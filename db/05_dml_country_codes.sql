@@ -1,3 +1,7 @@
+-- 05_dml_country_codes.sql: DML - dial codes
+-- Run once, in file order, as one transaction (see db/README.md). The next line fails if this script was already run.
+INSERT INTO cs_db_script_log (script) VALUES ('05_dml_country_codes.sql');
+
 -- Dial codes for the contact section of the stop-listing form. Dummy master data, not client-confirmed.
 INSERT INTO cs_ref_data (type, code, label, active, sort_order, meta, updated_at, updated_by) VALUES
   ('COUNTRY_CODE', '+256', '+256 Uganda', true, 1, '{}', now(), NULL),

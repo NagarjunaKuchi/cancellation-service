@@ -35,13 +35,11 @@ class WorkflowIT {
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
         String url = System.getenv().getOrDefault("CS_TEST_DB_URL", "jdbc:postgresql://localhost/x");
+        ug.go.nira.cancellation.support.TestDb.create(url, System.getenv().getOrDefault("CS_TEST_DB_USER", "postgres"), System.getenv().getOrDefault("CS_TEST_DB_PASSWORD", ""), SCHEMA);
         r.add("spring.datasource.url", () -> url + "?currentSchema=" + SCHEMA);
         r.add("spring.datasource.username", () -> System.getenv().getOrDefault("CS_TEST_DB_USER", "postgres"));
         r.add("spring.datasource.password", () -> System.getenv().getOrDefault("CS_TEST_DB_PASSWORD", ""));
-        r.add("spring.flyway.default-schema", () -> SCHEMA);
         r.add("spring.datasource.hikari.schema", () -> SCHEMA);
-        r.add("spring.flyway.schemas", () -> SCHEMA);
-        r.add("spring.flyway.create-schemas", () -> "true");
         r.add("cancellation.directory.type", () -> "test");
         r.add("cancellation.integration.mode", () -> "test");
         r.add("cancellation.storage.path", () -> System.getProperty("java.io.tmpdir") + "/cs-it-docs");

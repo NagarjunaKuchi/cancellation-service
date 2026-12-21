@@ -1,5 +1,9 @@
+-- 02_dml_reference_data.sql: DML - reference data (reasons, templates, flags, ...)
+-- Run once, in file order, as one transaction (see db/README.md). The next line fails if this script was already run.
+INSERT INTO cs_db_script_log (script) VALUES ('02_dml_reference_data.sql');
+
 -- Seed master data. Values given by the BRD / workbook are real; rows marked meta.dummy=true are DUMMY data (working decision 02-Dec-2026) to be replaced with NIRA data.
--- Table names are unqualified: Flyway runs with the target schema as default.
+-- Table names are unqualified: run with the target schema as the default (search_path), see db/README.md.
 INSERT INTO cs_ref_data (type, code, label, active, sort_order, meta, updated_at, updated_by) VALUES ('ALIEN_CANCEL_REASON', 'ALIEN_REASON_1', 'Dummy alien cancellation reason 1', true, 1, '{"dummy": true, "commentRequired": false}', '2026-12-05 01:13:47.956729+05:30', NULL);
 INSERT INTO cs_ref_data (type, code, label, active, sort_order, meta, updated_at, updated_by) VALUES ('ALIEN_CANCEL_REASON', 'ALIEN_REASON_2', 'Dummy alien cancellation reason 2', true, 2, '{"dummy": true, "commentRequired": false}', '2026-12-05 01:13:47.956729+05:30', NULL);
 INSERT INTO cs_ref_data (type, code, label, active, sort_order, meta, updated_at, updated_by) VALUES ('ALIEN_CANCEL_REASON', 'OTHER', 'Other (Specify)', true, 3, '{"dummy": true, "commentRequired": true}', '2026-12-05 01:13:47.956729+05:30', NULL);

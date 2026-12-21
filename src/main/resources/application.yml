@@ -16,11 +16,6 @@ spring:
     properties:
       hibernate:
         jdbc.time_zone: UTC
-  flyway:
-    enabled: true
-    default-schema: ${DB_SCHEMA:public}
-    schemas: ${DB_SCHEMA:public}
-    locations: classpath:db/migration
   security:
     oauth2:
       resourceserver:
