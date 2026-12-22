@@ -15,7 +15,25 @@ config:
 # Secret you create yourself with keys:
 #   KC_DB_USERNAME, KC_DB_PASSWORD, KEYCLOAK_SERVICE_SECRET (secret of the cancellation-service client),
 #   KC_BOOTSTRAP_ADMIN_USERNAME, KC_BOOTSTRAP_ADMIN_PASSWORD (only used on the very first start; change the password and remove the bootstrap user afterwards)
+#   DEMO_USER_PASSWORD (only when demoUsers.enabled)
 existingSecret: nira-keycloak
+
+# DEMO / TEST ENVIRONMENTS ONLY. Creates one or more users per CAN_* role after Keycloak is up, all with the SAME password (key DEMO_USER_PASSWORD of the
+# existingSecret; it is not stored in this chart or in git). Users that already exist are left alone. Needs the bootstrap admin (KC_BOOTSTRAP_ADMIN_*) in the secret to still be valid.
+# Leave disabled for production: use your real directory there.
+demoUsers:
+  enabled: false
+  realm: nira
+  waitSeconds: 600             # how long the Job waits for Keycloak and the realm
+  users:                       # username|first name|last name|email|role|unit  (same users as the Docker demo stack)
+    - "submitter|Sam|Submitter|submitter@demo.invalid|CAN_STOPLIST_SUBMITTER|"
+    - "legal1|Lena|Legal-One|legal1@demo.invalid|CAN_LEGAL_OFFICER|"
+    - "legal2|Luke|Legal-Two|legal2@demo.invalid|CAN_LEGAL_OFFICER|"
+    - "supervisor|Sue|Supervisor|supervisor@demo.invalid|CAN_LEGAL_SUPERVISOR|"
+    - "district1|Dan|District-One|district1@demo.invalid|CAN_DISTRICT_OFFICER|DISTRICT_1"
+    - "director|Eva|Director|director@demo.invalid|CAN_EXECUTIVE_DIRECTOR|"
+    - "admin|Ada|Admin|admin@demo.invalid|CAN_ADMIN|"
+    - "auditor|Abe|Auditor|auditor@demo.invalid|CAN_AUDITOR|"
 
 clustering:
   enabled: false               # true: headless service for JGroups DNS_PING (pods find each other). Required when replicaCount > 1.

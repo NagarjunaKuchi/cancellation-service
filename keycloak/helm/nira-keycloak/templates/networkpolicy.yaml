@@ -13,6 +13,12 @@ spec:
       from:
         - podSelector:
             matchLabels: {{- include "kc.selector" . | nindent 14 }}
+        {{- if .Values.demoUsers.enabled }}
+        - podSelector:    # the demo-user Job talks to Keycloak directly
+            matchLabels:
+              app.kubernetes.io/instance: {{ .Release.Name }}
+              app.kubernetes.io/component: demo-users
+        {{- end }}
         {{- range .Values.networkPolicy.allowedNamespaces }}
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: {{ . | quote }} } }
         {{- end }}

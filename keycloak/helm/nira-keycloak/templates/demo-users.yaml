@@ -1,0 +1,66 @@
+{{- if .Values.demoUsers.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kc.fullname" . }}-demo-users
+  labels: {{- include "kc.labels" . | nindent 4 }}
+data:
+  users.tsv: |
+    {{- range .Values.demoUsers.users }}
+    {{ . }}
+    {{- end }}
+  create-demo-users.sh: |
+{{ .Files.Get "files/create-demo-users.sh" | indent 4 }}
+---
+# Runs after install and after every upgrade; safe to repeat (existing users are skipped). Not part of the Keycloak Deployment.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kc.fullname" . }}-demo-users
+  labels: {{- include "kc.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: {{ add (int .Values.demoUsers.waitSeconds) 180 }}
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "kc.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: demo-users
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "kc.sa" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: demo-users
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/bin/bash", "/scripts/create-demo-users.sh"]
+          env:
+            - { name: KC_URL, value: {{ printf "http://%s:%v" (include "kc.fullname" .) .Values.service.port | quote }} }
+            - { name: KC_REALM, value: {{ .Values.demoUsers.realm | quote }} }
+            - { name: WAIT_SECONDS, value: {{ .Values.demoUsers.waitSeconds | quote }} }
+            - { name: USERS_FILE, value: /scripts/users.tsv }
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom: { secretKeyRef: { name: {{ .Values.existingSecret | quote }}, key: KC_BOOTSTRAP_ADMIN_USERNAME } }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.existingSecret | quote }}, key: KC_BOOTSTRAP_ADMIN_PASSWORD } }
+            - name: DEMO_USER_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.existingSecret | quote }}, key: DEMO_USER_PASSWORD } }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: scripts, configMap: { name: {{ include "kc.fullname" . }}-demo-users, defaultMode: 0555 } }
+        - { name: tmp, emptyDir: {} }
+{{- end }}

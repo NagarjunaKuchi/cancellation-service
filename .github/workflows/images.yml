@@ -14,6 +14,8 @@ jobs:
       - run: helm template t helm/cancellation-service --set config.integrationMode=stub > /dev/null
       - run: helm lint keycloak/helm/nira-keycloak
       - run: helm template t keycloak/helm/nira-keycloak > /dev/null
+      - run: helm lint keycloak/helm/nira-keycloak --set demoUsers.enabled=true
+      - run: helm template t keycloak/helm/nira-keycloak --set demoUsers.enabled=true > /dev/null
       - run: helm repo add superset https://apache.github.io/superset
       - run: helm template ss superset/superset --version 0.14.3 -f superset/helm/values-production.yaml > /dev/null
   images:
