@@ -80,7 +80,7 @@ class WorkflowIT {
     @org.springframework.beans.factory.annotation.Value("${cancellation.timers.interview-validity-days}") int interviewDays;
     @MockitoBean JwtDecoder jwtDecoder;
     @Autowired CaseService cases; @Autowired ActionService engine; @Autowired QueueService queueSvc; @Autowired ReferenceDataService refs;
-    @Autowired TimerService timers; @Autowired UnassignedCaseService unassignedCases; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
+    @Autowired TimerService timers; @Autowired UnassignedCaseService unassignedCases; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired IdentityService identity; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
 
     static final Actor SUB = new Actor("sub-1", "Submitter", Set.of("STOPLIST_SUBMITTER"));
     static final Actor LO1 = new Actor("lo-1", "Legal One", Set.of("LEGAL_OFFICER"));
@@ -135,6 +135,9 @@ class WorkflowIT {
         var ex = assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () ->
                 cases.create(SUB, request(a.getIdValue(), docsFor("SUBMISSION")), null));
         assertTrue(ex.getMostSpecificCause().getMessage().contains("uq_cs_case_open_id"));
+        // Validate already says so, before the person fills in the form
+        assertEquals("ALREADY_OPEN", identity.validate(SUB, new IdValidationRequest(" " + a.getIdValue().toLowerCase() + " ", null)).status());
+        assertEquals("VALID", identity.validate(SUB, new IdValidationRequest(String.format("CM%012d", 999_999), null)).status());
     }
 
     @Test @Order(3)
