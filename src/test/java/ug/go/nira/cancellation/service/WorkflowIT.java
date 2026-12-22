@@ -181,6 +181,11 @@ class WorkflowIT {
         assertEquals(180, jdbc.sql("SELECT date_part('day', due_at - opened_at)::int FROM cs_stage_record WHERE case_id=:id AND stage_code='NOTICE'").param("id", c.getId()).query(Integer.class).single());
         final CaseEntity n1 = c;
         assertEquals("GUARD_FAILED", expect(() -> act(n1, lo, "CANCEL_RECORD", null, Map.of(), null)).code());   // service not recorded yet
+        // not served: the newspaper publication is required (shown to the UI)
+        assertEquals("DOCUMENTS_REQUIRED", expect(() -> act(n1, lo, "RECORD_NOTICE_SERVICE", null,
+                Map.of("served", false, "publicationName", "New Vision", "publicationDate", LocalDate.now().toString()), null)).code());
+        var option = cases.detail(lo, c.getApplicationId()).actions().stream().filter(a -> a.code().equals("RECORD_NOTICE_SERVICE")).findFirst().orElseThrow();
+        assertEquals(List.of("NEWSPAPER_PUBLICATION"), option.documentWhen().categories());
         c = act(c, lo, "RECORD_NOTICE_SERVICE", null, Map.of("served", true), null);
         c = act(c, lo, "KEEP_PENDING_NOTICE", null, Map.of(), null);
         assertEquals("NOTICE_PENDING", c.getStatus());

@@ -80,7 +80,7 @@ class ActionServiceImpl implements ActionService {
                 if (open.isPresent() && open.get().getExtendedCount() >= wf.stage(a.extendTimer()).timer().extend().maxTimes()) reason = "The timer was already extended";
             }
             List<String> docs = a.documentStage() == null ? List.of() : refs.mandatoryDocuments(a.documentStage(), c.getIdType());
-            out.add(new ActionOption(a.code(), a.label(), reason == null, reason, a.fieldsOrEmpty(), a.commentRequired(), docs));
+            out.add(new ActionOption(a.code(), a.label(), reason == null, reason, a.fieldsOrEmpty(), a.commentRequired(), docs, a.documentWhen()));
         }
         return out;
     }

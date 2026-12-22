@@ -55,7 +55,9 @@ public final class Dtos {
                             String comment, Map<String, Object> details, OffsetDateTime at) {}
     public record DocView(UUID id, String docType, String fileName, long sizeBytes, int stageSeq, OffsetDateTime uploadedAt) {}
     public record ActionOption(String code, String label, boolean enabled, String reason, List<WorkflowDef.Field> fields,
-                               boolean commentRequired, List<String> requiredDocuments) {}
+                               boolean commentRequired, List<String> requiredDocuments,
+                               /** Documents needed only for some answers, e.g. the newspaper publication when a notice was not served. */
+                               WorkflowDef.DocumentWhen documentWhen) {}
     public record CaseDetail(CaseHeader header, String statusLabel, List<StageView> stages, List<EventView> events,
                              List<DocView> documents, List<ActionOption> actions) {}
 
