@@ -40,7 +40,8 @@ public final class Dtos {
     public record IdValidationResult(String status, String idType, String message) {}
     public record CaseOutcome(String applicationId, String status, long version) {}
     public record CaseListItem(String applicationId, String idType, String idValueMasked, String status, String reasonCode,
-                               String assignedToName, OffsetDateTime createdAt, OffsetDateTime stageDueAt) {}
+                               String assignedToName, OffsetDateTime createdAt, OffsetDateTime stageDueAt,
+                               /** Set once a reversal was requested: the reason chosen then (a REVERSAL_REASON code). */ String reversalReasonCode) {}
     public record PageDto<T>(List<T> items, long total, int page, int size) {}
     public record QueueSummary(String code, String label, long count) {}
 

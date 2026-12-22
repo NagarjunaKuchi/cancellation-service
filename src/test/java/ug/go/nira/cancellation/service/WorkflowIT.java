@@ -237,6 +237,9 @@ class WorkflowIT {
         c = act(c, lo, "REQUEST_REVERSAL", "wrongly cancelled", d, docsFor("REVERSAL"));
         assertEquals("REVERSAL_PENDING", c.getStatus());
         assertEquals("ed-1", c.getAssignedToId());
+        String app = c.getApplicationId();
+        var listed = queueSvc.cases(ED, "REVERSAL_DECISION", 0, 100, app, null, null).items().stream().filter(i -> i.applicationId().equals(app)).findFirst().orElseThrow();
+        assertEquals(d.get("reversalReason"), listed.reversalReasonCode(), "the Director's list carries the reversal reason");
         final CaseEntity r = c;
         assertEquals("GUARD_FAILED", expect(() -> act(r, ED, "ED_APPROVE_REREG", null, Map.of(), null)).code());
         c = act(c, ED, "ED_APPROVE", null, Map.of(), null);

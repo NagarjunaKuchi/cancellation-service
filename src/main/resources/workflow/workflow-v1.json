@@ -961,7 +961,8 @@
           "label": "Reason for reversal",
           "type": "ref",
           "required": true,
-          "refType": "REVERSAL_REASON"
+          "refType": "REVERSAL_REASON",
+          "bind": "attr"
         },
         {
           "name": "reRegistrationRequired",

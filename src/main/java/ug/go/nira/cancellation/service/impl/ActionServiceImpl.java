@@ -142,6 +142,8 @@ class ActionServiceImpl implements ActionService {
         // ---- stage records
         String unitCode = null;
         for (Field f : a.fieldsOrEmpty()) if ("unit".equals(f.bind()) && data.get(f.name()) != null) unitCode = data.get(f.name()).toString();
+        // "attr" fields are also kept on the case, so lists can show them without reading stage records (the reversal reason)
+        for (Field f : a.fieldsOrEmpty()) if ("attr".equals(f.bind()) && data.get(f.name()) != null) attrs.put(f.name(), data.get(f.name()));
         Map<String, Object> stageData = new LinkedHashMap<>(data);
 
         if (!a.closesOrEmpty().isEmpty()) {
