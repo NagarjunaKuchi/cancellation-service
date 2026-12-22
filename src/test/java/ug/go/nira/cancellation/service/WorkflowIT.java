@@ -245,7 +245,10 @@ class WorkflowIT {
         assertTrue(queueSvc.cases(ownerOf(c), "REVIEW", 0, 50, null, null, null).items().stream().anyMatch(i -> i.applicationId().equals(c.getApplicationId())));
         assertTrue(queueSvc.queues(SUB).stream().noneMatch(q -> q.code().equals("REVIEW")));
         Actor other = ownerOf(c).id().equals("lo-1") ? LO2 : LO1;
-        CaseEntity r = act(c, ADMIN, "ADMIN_REASSIGN", "workload", Map.of("assigneeId", other.id()), null);
+        // only an active user of the role the case waits on (Legal Officer) can take it
+        ApiException wrongRole = assertThrows(ApiException.class, () -> act(c, ADMIN, "ADMIN_REASSIGN", "wrong role", Map.of("assigneeId", SUB.id()), null));
+        assertEquals("INVALID_ASSIGNEE", wrongRole.code());
+        CaseEntity r = act(reload(c), ADMIN, "ADMIN_REASSIGN", "workload", Map.of("assigneeId", other.id()), null);
         assertEquals(other.id(), r.getAssignedToId());
         assertTrue(cases.detail(other, c.getApplicationId()).actions().stream().anyMatch(a -> a.code().equals("ISSUE_NOTICE") && a.enabled()));
         assertThrows(ApiException.class, () -> cases.detail(new Actor("nobody", "N", Set.of("STOPLIST_SUBMITTER")), c.getApplicationId()));

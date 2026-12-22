@@ -121,8 +121,7 @@ class ActionServiceImpl implements ActionService {
         AssignmentService.Assigned next;
         if ("REASSIGN".equals(a.builtin())) {
             String uid = String.valueOf(data.get("assigneeId"));
-            var u = users.find(uid).orElseThrow(() -> ApiException.invalid("UNKNOWN_USER", "No such user: " + uid));
-            next = new AssignmentService.Assigned(u.id(), u.name(), c.getAssignedToRole());
+            next = reassignTarget(wf, c, uid);
         } else {
             next = assignments.resolve(wf, a.assignee(), c, c.getReporterId(), data);
         }
@@ -212,6 +211,21 @@ class ActionServiceImpl implements ActionService {
         s.setClosedBy(by);
         s.setOutcome(outcome);
         if (comment != null) s.setComments(comment);
+    }
+
+    /**
+     * An administrator may hand a case only to an active user of the role the case is waiting on, and for a unit-scoped stage
+     * (a district review) only to one of that unit: the same pool round-robin would pick from.
+     */
+    private AssignmentService.Assigned reassignTarget(WorkflowDef wf, CaseEntity c, String uid) {
+        WorkflowDef.Role role = c.getAssignedToRole() == null ? null : wf.roles().get(c.getAssignedToRole());
+        if (role == null) throw ApiException.invalid("NO_ROLE", "The case is not waiting on a role, so it cannot be reassigned");
+        String unit = stages.findByCaseIdAndState(c.getId(), OPEN).stream().map(StageRecordEntity::getUnitCode)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        var u = users.usersInRole(role.keycloakRole(), unit).stream().filter(x -> x.id().equals(uid)).findFirst()
+                .orElseThrow(() -> ApiException.invalid("INVALID_ASSIGNEE",
+                        "The user is not an active " + role.label() + (unit == null ? "" : " of " + unit)));
+        return new AssignmentService.Assigned(u.id(), u.name(), c.getAssignedToRole());
     }
 
     private void addStage(UUID caseId, String code, String state, AssignmentService.Assigned who, String unitType, String unitCode, String by,
