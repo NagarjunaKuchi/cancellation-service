@@ -117,6 +117,9 @@ class WorkflowIT {
     CaseEntity reload(CaseEntity c) { return caseRepo.findByApplicationId(c.getApplicationId()).orElseThrow(); }
     Actor ownerOf(CaseEntity c) { return c.getAssignedToId().equals("lo-1") ? LO1 : LO2; }
     ApiException expect(Runnable r) { return assertThrows(ApiException.class, r::run); }
+    boolean inQueue(Actor who, String queue, String applicationId) {
+        return queueSvc.cases(who, queue, 0, 100, applicationId, null, null).items().stream().anyMatch(i -> i.applicationId().equals(applicationId));
+    }
 
     @Test @Order(1)
     void intakeAssignsLegalOfficerAndStartsReview() {
@@ -340,9 +343,13 @@ class WorkflowIT {
         c = act(c, lo, "ESCALATE", "unsure", Map.of("escalationReason", "MATTER_REQUIRING_HIGHER_LEVEL_APPROVAL"), null);
         c = act(c, SUP, "FORWARD_DISTRICT", null, Map.of("unitCode", "DISTRICT_1"), null);
         assertEquals("DISTRICT_REVIEW", c.getStatus());
+        String app = c.getApplicationId();
+        assertTrue(inQueue(SUP, "DISTRICT_REFERRED", app), "the supervisor sees what they sent to the district");
+        assertTrue(inQueue(lo, "DISTRICT_REFERRED", app), "and so does the owning Legal Officer");
         c = act(c, DO_A, "SUBMIT_TO_LEGAL", "verified", Map.of(), docsFor("DISTRICT"));
         assertEquals("DISTRICT_REVIEW_COMPLETED", c.getStatus());
         assertEquals("sup-1", c.getAssignedToId(), "back to the supervisor who sent it");
+        assertTrue(inQueue(SUP, "ESCALATED", app), "the returned case is in the supervisor's work list");
         assertEquals(lo.id(), c.getOwnerId(), "the owner does not change");
         // the supervisor can now act on it
         c = act(c, SUP, "ISSUE_NOTICE", null, Map.of(), null);

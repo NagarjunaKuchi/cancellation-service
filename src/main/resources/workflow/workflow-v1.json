@@ -1203,15 +1203,17 @@
         "DISTRICT_REVIEW"
       ],
       "roles": [
-        "LEGAL_OFFICER"
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
       ],
-      "scope": "OWNED"
+      "scope": "REFERRED"
     },
     {
       "code": "ESCALATED",
       "label": "Escalated Applications",
       "statuses": [
-        "ESCALATED"
+        "ESCALATED",
+        "DISTRICT_REVIEW_COMPLETED"
       ],
       "roles": [
         "LEGAL_SUPERVISOR"

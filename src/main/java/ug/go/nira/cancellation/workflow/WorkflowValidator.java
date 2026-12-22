@@ -10,7 +10,7 @@ public final class WorkflowValidator {
     public static final Set<String> STRATEGIES = Set.of("ROUND_ROBIN", "LEGAL_OWNER", "KEEP");
     public static final Set<String> FIELD_TYPES = Set.of("text", "longtext", "date", "boolean", "ref", "number");
     public static final Set<String> GUARD_TYPES = Set.of("stageData", "caseField");
-    public static final Set<String> SCOPES = Set.of("ASSIGNED", "OWNED", "ALL", "REPORTER");
+    public static final Set<String> SCOPES = Set.of("ASSIGNED", "OWNED", "REFERRED", "ALL", "REPORTER");
     public static final String SAME = "$SAME";
     public static final String SYSTEM = "SYSTEM";
 
