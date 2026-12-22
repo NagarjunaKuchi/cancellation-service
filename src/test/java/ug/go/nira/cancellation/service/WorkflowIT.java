@@ -181,7 +181,10 @@ class WorkflowIT {
         assertEquals(180, jdbc.sql("SELECT date_part('day', due_at - opened_at)::int FROM cs_stage_record WHERE case_id=:id AND stage_code='NOTICE'").param("id", c.getId()).query(Integer.class).single());
         final CaseEntity n1 = c;
         assertEquals("GUARD_FAILED", expect(() -> act(n1, lo, "CANCEL_RECORD", null, Map.of(), null)).code());   // service not recorded yet
-        // not served: the newspaper publication is required (shown to the UI)
+        // not served: the publication date cannot be in the future, and the newspaper publication is required (shown to the UI)
+        ApiException future = expect(() -> act(n1, lo, "RECORD_NOTICE_SERVICE", null,
+                Map.of("served", false, "publicationName", "New Vision", "publicationDate", LocalDate.now().plusDays(2).toString()), null));
+        assertTrue(future.details().stream().anyMatch(d -> d.startsWith("publicationDate: cannot be in the future")));
         assertEquals("DOCUMENTS_REQUIRED", expect(() -> act(n1, lo, "RECORD_NOTICE_SERVICE", null,
                 Map.of("served", false, "publicationName", "New Vision", "publicationDate", LocalDate.now().toString()), null)).code());
         var option = cases.detail(lo, c.getApplicationId()).actions().stream().filter(a -> a.code().equals("RECORD_NOTICE_SERVICE")).findFirst().orElseThrow();

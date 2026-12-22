@@ -631,7 +631,8 @@
           "requiredWhen": {
             "field": "served",
             "equals": false
-          }
+          },
+          "dateLimit": "NOT_FUTURE"
         },
         {
           "name": "pageNumber",

@@ -9,6 +9,7 @@ public final class WorkflowValidator {
     public static final Set<String> HOOKS = Set.of("SET_STOPLISTED", "SEND_STATUS_MA", "DEACTIVATE_ID", "REACTIVATE_ID", "CLEAR_STOPLIST");
     public static final Set<String> STRATEGIES = Set.of("ROUND_ROBIN", "LEGAL_OWNER", "KEEP");
     public static final Set<String> FIELD_TYPES = Set.of("text", "longtext", "date", "boolean", "ref", "number");
+    public static final Set<String> DATE_LIMITS = Set.of("NOT_FUTURE", "NOT_PAST");
     public static final Set<String> GUARD_TYPES = Set.of("stageData", "caseField");
     public static final Set<String> SCOPES = Set.of("ASSIGNED", "OWNED", "REFERRED", "ALL", "REPORTER");
     public static final String SAME = "$SAME";
@@ -83,6 +84,8 @@ public final class WorkflowValidator {
             for (Field f : a.fieldsOrEmpty()) {
                 if (!fieldNames.add(f.name())) err.add(w + ": duplicate field " + f.name());
                 if (!FIELD_TYPES.contains(f.type())) err.add(w + ": field " + f.name() + " has unknown type " + f.type());
+                if (f.dateLimit() != null && (!"date".equals(f.type()) || !DATE_LIMITS.contains(f.dateLimit())))
+                    err.add(w + ": field " + f.name() + " has an invalid dateLimit " + f.dateLimit());
                 if ("ref".equals(f.type())) {
                     if (f.refType() == null) err.add(w + ": ref field " + f.name() + " needs refType");
                     else if (knownRefTypes != null && !knownRefTypes.contains(f.refType())) err.add(w + ": field " + f.name() + " uses unknown reference type " + f.refType());

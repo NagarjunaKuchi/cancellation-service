@@ -284,7 +284,13 @@ class ActionServiceImpl implements ActionService {
             if (blank) { if (required) errs.add(f.name() + ": required"); continue; }
             switch (f.type()) {
                 case "boolean" -> { if (!(v instanceof Boolean)) errs.add(f.name() + ": must be true or false"); }
-                case "date" -> { try { LocalDate.parse(v.toString()); } catch (DateTimeParseException e) { errs.add(f.name() + ": must be a date (yyyy-MM-dd)"); } }
+                case "date" -> {
+                    try {
+                        LocalDate d = LocalDate.parse(v.toString()), today = LocalDate.now(clock);
+                        if ("NOT_FUTURE".equals(f.dateLimit()) && d.isAfter(today)) errs.add(f.name() + ": cannot be in the future");
+                        if ("NOT_PAST".equals(f.dateLimit()) && d.isBefore(today)) errs.add(f.name() + ": cannot be in the past");
+                    } catch (DateTimeParseException e) { errs.add(f.name() + ": must be a date (yyyy-MM-dd)"); }
+                }
                 case "number" -> { if (!(v instanceof Number)) errs.add(f.name() + ": must be a number"); }
                 case "ref" -> { if (!refs.isActive(f.refType(), v.toString())) errs.add(f.name() + ": '" + v + "' is not a valid " + f.refType()); }
                 default -> {
