@@ -631,7 +631,8 @@
           "requiredWhen": {
             "field": "served",
             "equals": false
-          }
+          },
+          "dateLimit": "NOT_FUTURE"
         },
         {
           "name": "pageNumber",
@@ -960,7 +961,8 @@
           "label": "Reason for reversal",
           "type": "ref",
           "required": true,
-          "refType": "REVERSAL_REASON"
+          "refType": "REVERSAL_REASON",
+          "bind": "attr"
         },
         {
           "name": "reRegistrationRequired",
@@ -1203,15 +1205,17 @@
         "DISTRICT_REVIEW"
       ],
       "roles": [
-        "LEGAL_OFFICER"
+        "LEGAL_OFFICER",
+        "LEGAL_SUPERVISOR"
       ],
-      "scope": "OWNED"
+      "scope": "REFERRED"
     },
     {
       "code": "ESCALATED",
       "label": "Escalated Applications",
       "statuses": [
-        "ESCALATED"
+        "ESCALATED",
+        "DISTRICT_REVIEW_COMPLETED"
       ],
       "roles": [
         "LEGAL_SUPERVISOR"

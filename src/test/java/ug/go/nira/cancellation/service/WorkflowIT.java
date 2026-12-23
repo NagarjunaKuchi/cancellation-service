@@ -80,7 +80,7 @@ class WorkflowIT {
     @org.springframework.beans.factory.annotation.Value("${cancellation.timers.interview-validity-days}") int interviewDays;
     @MockitoBean JwtDecoder jwtDecoder;
     @Autowired CaseService cases; @Autowired ActionService engine; @Autowired QueueService queueSvc; @Autowired ReferenceDataService refs;
-    @Autowired TimerService timers; @Autowired UnassignedCaseService unassignedCases; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
+    @Autowired TimerService timers; @Autowired UnassignedCaseService unassignedCases; @Autowired OutboxService outbox; @Autowired CaseRepository caseRepo; @Autowired IdentityService identity; @Autowired JdbcClient jdbc; @Autowired ug.go.nira.cancellation.storage.ObjectStore store;
 
     static final Actor SUB = new Actor("sub-1", "Submitter", Set.of("STOPLIST_SUBMITTER"));
     static final Actor LO1 = new Actor("lo-1", "Legal One", Set.of("LEGAL_OFFICER"));
@@ -117,6 +117,9 @@ class WorkflowIT {
     CaseEntity reload(CaseEntity c) { return caseRepo.findByApplicationId(c.getApplicationId()).orElseThrow(); }
     Actor ownerOf(CaseEntity c) { return c.getAssignedToId().equals("lo-1") ? LO1 : LO2; }
     ApiException expect(Runnable r) { return assertThrows(ApiException.class, r::run); }
+    boolean inQueue(Actor who, String queue, String applicationId) {
+        return queueSvc.cases(who, queue, 0, 100, applicationId, null, null).items().stream().anyMatch(i -> i.applicationId().equals(applicationId));
+    }
 
     @Test @Order(1)
     void intakeAssignsLegalOfficerAndStartsReview() {
@@ -135,6 +138,9 @@ class WorkflowIT {
         var ex = assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () ->
                 cases.create(SUB, request(a.getIdValue(), docsFor("SUBMISSION")), null));
         assertTrue(ex.getMostSpecificCause().getMessage().contains("uq_cs_case_open_id"));
+        // Validate already says so, before the person fills in the form
+        assertEquals("ALREADY_OPEN", identity.validate(SUB, new IdValidationRequest(" " + a.getIdValue().toLowerCase() + " ", null)).status());
+        assertEquals("VALID", identity.validate(SUB, new IdValidationRequest(String.format("CM%012d", 999_999), null)).status());
     }
 
     @Test @Order(3)
@@ -175,6 +181,14 @@ class WorkflowIT {
         assertEquals(180, jdbc.sql("SELECT date_part('day', due_at - opened_at)::int FROM cs_stage_record WHERE case_id=:id AND stage_code='NOTICE'").param("id", c.getId()).query(Integer.class).single());
         final CaseEntity n1 = c;
         assertEquals("GUARD_FAILED", expect(() -> act(n1, lo, "CANCEL_RECORD", null, Map.of(), null)).code());   // service not recorded yet
+        // not served: the publication date cannot be in the future, and the newspaper publication is required (shown to the UI)
+        ApiException future = expect(() -> act(n1, lo, "RECORD_NOTICE_SERVICE", null,
+                Map.of("served", false, "publicationName", "New Vision", "publicationDate", LocalDate.now().plusDays(2).toString()), null));
+        assertTrue(future.details().stream().anyMatch(d -> d.startsWith("publicationDate: cannot be in the future")));
+        assertEquals("DOCUMENTS_REQUIRED", expect(() -> act(n1, lo, "RECORD_NOTICE_SERVICE", null,
+                Map.of("served", false, "publicationName", "New Vision", "publicationDate", LocalDate.now().toString()), null)).code());
+        var option = cases.detail(lo, c.getApplicationId()).actions().stream().filter(a -> a.code().equals("RECORD_NOTICE_SERVICE")).findFirst().orElseThrow();
+        assertEquals(List.of("NEWSPAPER_PUBLICATION"), option.documentWhen().categories());
         c = act(c, lo, "RECORD_NOTICE_SERVICE", null, Map.of("served", true), null);
         c = act(c, lo, "KEEP_PENDING_NOTICE", null, Map.of(), null);
         assertEquals("NOTICE_PENDING", c.getStatus());
@@ -223,6 +237,9 @@ class WorkflowIT {
         c = act(c, lo, "REQUEST_REVERSAL", "wrongly cancelled", d, docsFor("REVERSAL"));
         assertEquals("REVERSAL_PENDING", c.getStatus());
         assertEquals("ed-1", c.getAssignedToId());
+        String app = c.getApplicationId();
+        var listed = queueSvc.cases(ED, "REVERSAL_DECISION", 0, 100, app, null, null).items().stream().filter(i -> i.applicationId().equals(app)).findFirst().orElseThrow();
+        assertEquals(d.get("reversalReason"), listed.reversalReasonCode(), "the Director's list carries the reversal reason");
         final CaseEntity r = c;
         assertEquals("GUARD_FAILED", expect(() -> act(r, ED, "ED_APPROVE_REREG", null, Map.of(), null)).code());
         c = act(c, ED, "ED_APPROVE", null, Map.of(), null);
@@ -245,7 +262,10 @@ class WorkflowIT {
         assertTrue(queueSvc.cases(ownerOf(c), "REVIEW", 0, 50, null, null, null).items().stream().anyMatch(i -> i.applicationId().equals(c.getApplicationId())));
         assertTrue(queueSvc.queues(SUB).stream().noneMatch(q -> q.code().equals("REVIEW")));
         Actor other = ownerOf(c).id().equals("lo-1") ? LO2 : LO1;
-        CaseEntity r = act(c, ADMIN, "ADMIN_REASSIGN", "workload", Map.of("assigneeId", other.id()), null);
+        // only an active user of the role the case waits on (Legal Officer) can take it
+        ApiException wrongRole = assertThrows(ApiException.class, () -> act(c, ADMIN, "ADMIN_REASSIGN", "wrong role", Map.of("assigneeId", SUB.id()), null));
+        assertEquals("INVALID_ASSIGNEE", wrongRole.code());
+        CaseEntity r = act(reload(c), ADMIN, "ADMIN_REASSIGN", "workload", Map.of("assigneeId", other.id()), null);
         assertEquals(other.id(), r.getAssignedToId());
         assertTrue(cases.detail(other, c.getApplicationId()).actions().stream().anyMatch(a -> a.code().equals("ISSUE_NOTICE") && a.enabled()));
         assertThrows(ApiException.class, () -> cases.detail(new Actor("nobody", "N", Set.of("STOPLIST_SUBMITTER")), c.getApplicationId()));
@@ -334,9 +354,13 @@ class WorkflowIT {
         c = act(c, lo, "ESCALATE", "unsure", Map.of("escalationReason", "MATTER_REQUIRING_HIGHER_LEVEL_APPROVAL"), null);
         c = act(c, SUP, "FORWARD_DISTRICT", null, Map.of("unitCode", "DISTRICT_1"), null);
         assertEquals("DISTRICT_REVIEW", c.getStatus());
+        String app = c.getApplicationId();
+        assertTrue(inQueue(SUP, "DISTRICT_REFERRED", app), "the supervisor sees what they sent to the district");
+        assertTrue(inQueue(lo, "DISTRICT_REFERRED", app), "and so does the owning Legal Officer");
         c = act(c, DO_A, "SUBMIT_TO_LEGAL", "verified", Map.of(), docsFor("DISTRICT"));
         assertEquals("DISTRICT_REVIEW_COMPLETED", c.getStatus());
         assertEquals("sup-1", c.getAssignedToId(), "back to the supervisor who sent it");
+        assertTrue(inQueue(SUP, "ESCALATED", app), "the returned case is in the supervisor's work list");
         assertEquals(lo.id(), c.getOwnerId(), "the owner does not change");
         // the supervisor can now act on it
         c = act(c, SUP, "ISSUE_NOTICE", null, Map.of(), null);

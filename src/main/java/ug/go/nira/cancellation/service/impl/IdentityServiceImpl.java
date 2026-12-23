@@ -22,9 +22,12 @@ class IdentityServiceImpl implements IdentityService {
     public IdValidationResult validate(Actor actor, IdValidationRequest r) {
         if (!actor.hasAny(workflows.active().def().intake().roles())) throw ApiException.forbidden("Your role cannot submit a stop-listing");
         // the identifier is never logged here: it is personal data
-        var found = registry.find(r.idValue().trim().toUpperCase(Locale.ROOT));
+        String idValue = r.idValue().trim().toUpperCase(Locale.ROOT);
+        var found = registry.find(idValue);
         if (found.isEmpty()) return new IdValidationResult("NOT_FOUND", null, "NIN/ AIN is not present in the system");
         if ("DECEASED".equals(found.get().status())) return new IdValidationResult("DECEASED", found.get().idType(), "NIN/ AIN is present, but the person is deceased");
+        if (cases.existsByIdTypeAndIdValueAndClosedAtIsNull(found.get().idType(), idValue))
+            return new IdValidationResult("ALREADY_OPEN", found.get().idType(), "An open case already exists for this NIN/ AIN");
         return new IdValidationResult("VALID", found.get().idType(), "NIN/ AIN is valid");
     }
 

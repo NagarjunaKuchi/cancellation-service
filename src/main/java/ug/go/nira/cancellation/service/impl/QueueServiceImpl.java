@@ -78,6 +78,10 @@ class QueueServiceImpl implements QueueService {
                 case "ASSIGNED" -> ps.add(cb.equal(root.get("assignedToId"), actor.id()));
                 case "OWNED" -> ps.add(cb.equal(root.get("ownerId"), actor.id()));
                 case "REPORTER" -> ps.add(cb.equal(root.get("reporterId"), actor.id()));
+                // the person who sent the case to the district (a supervisor too), or its owning Legal Officer
+                case "REFERRED" -> ps.add(cb.or(cb.equal(root.get("ownerId"), actor.id()),
+                        cb.equal(cb.function("jsonb_extract_path_text", String.class, root.get("attrs"),
+                                cb.literal(ug.go.nira.cancellation.service.AssignmentService.REFERRER_ATTR), cb.literal("id")), actor.id())));
                 default -> { /* ALL */ }
             }
             return cb.and(ps.toArray(new Predicate[0]));

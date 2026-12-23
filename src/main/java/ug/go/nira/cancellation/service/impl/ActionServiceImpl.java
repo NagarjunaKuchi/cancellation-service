@@ -80,7 +80,7 @@ class ActionServiceImpl implements ActionService {
                 if (open.isPresent() && open.get().getExtendedCount() >= wf.stage(a.extendTimer()).timer().extend().maxTimes()) reason = "The timer was already extended";
             }
             List<String> docs = a.documentStage() == null ? List.of() : refs.mandatoryDocuments(a.documentStage(), c.getIdType());
-            out.add(new ActionOption(a.code(), a.label(), reason == null, reason, a.fieldsOrEmpty(), a.commentRequired(), docs));
+            out.add(new ActionOption(a.code(), a.label(), reason == null, reason, a.fieldsOrEmpty(), a.commentRequired(), docs, a.documentWhen()));
         }
         return out;
     }
@@ -121,8 +121,7 @@ class ActionServiceImpl implements ActionService {
         AssignmentService.Assigned next;
         if ("REASSIGN".equals(a.builtin())) {
             String uid = String.valueOf(data.get("assigneeId"));
-            var u = users.find(uid).orElseThrow(() -> ApiException.invalid("UNKNOWN_USER", "No such user: " + uid));
-            next = new AssignmentService.Assigned(u.id(), u.name(), c.getAssignedToRole());
+            next = reassignTarget(wf, c, uid);
         } else {
             next = assignments.resolve(wf, a.assignee(), c, c.getReporterId(), data);
         }
@@ -143,6 +142,8 @@ class ActionServiceImpl implements ActionService {
         // ---- stage records
         String unitCode = null;
         for (Field f : a.fieldsOrEmpty()) if ("unit".equals(f.bind()) && data.get(f.name()) != null) unitCode = data.get(f.name()).toString();
+        // "attr" fields are also kept on the case, so lists can show them without reading stage records (the reversal reason)
+        for (Field f : a.fieldsOrEmpty()) if ("attr".equals(f.bind()) && data.get(f.name()) != null) attrs.put(f.name(), data.get(f.name()));
         Map<String, Object> stageData = new LinkedHashMap<>(data);
 
         if (!a.closesOrEmpty().isEmpty()) {
@@ -214,6 +215,21 @@ class ActionServiceImpl implements ActionService {
         if (comment != null) s.setComments(comment);
     }
 
+    /**
+     * An administrator may hand a case only to an active user of the role the case is waiting on, and for a unit-scoped stage
+     * (a district review) only to one of that unit: the same pool round-robin would pick from.
+     */
+    private AssignmentService.Assigned reassignTarget(WorkflowDef wf, CaseEntity c, String uid) {
+        WorkflowDef.Role role = c.getAssignedToRole() == null ? null : wf.roles().get(c.getAssignedToRole());
+        if (role == null) throw ApiException.invalid("NO_ROLE", "The case is not waiting on a role, so it cannot be reassigned");
+        String unit = stages.findByCaseIdAndState(c.getId(), OPEN).stream().map(StageRecordEntity::getUnitCode)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        var u = users.usersInRole(role.keycloakRole(), unit).stream().filter(x -> x.id().equals(uid)).findFirst()
+                .orElseThrow(() -> ApiException.invalid("INVALID_ASSIGNEE",
+                        "The user is not an active " + role.label() + (unit == null ? "" : " of " + unit)));
+        return new AssignmentService.Assigned(u.id(), u.name(), c.getAssignedToRole());
+    }
+
     private void addStage(UUID caseId, String code, String state, AssignmentService.Assigned who, String unitType, String unitCode, String by,
                           OffsetDateTime now, OffsetDateTime due, String outcome, String comment, Map<String, Object> data) {
         StageRecordEntity s = new StageRecordEntity();
@@ -270,7 +286,13 @@ class ActionServiceImpl implements ActionService {
             if (blank) { if (required) errs.add(f.name() + ": required"); continue; }
             switch (f.type()) {
                 case "boolean" -> { if (!(v instanceof Boolean)) errs.add(f.name() + ": must be true or false"); }
-                case "date" -> { try { LocalDate.parse(v.toString()); } catch (DateTimeParseException e) { errs.add(f.name() + ": must be a date (yyyy-MM-dd)"); } }
+                case "date" -> {
+                    try {
+                        LocalDate d = LocalDate.parse(v.toString()), today = LocalDate.now(clock);
+                        if ("NOT_FUTURE".equals(f.dateLimit()) && d.isAfter(today)) errs.add(f.name() + ": cannot be in the future");
+                        if ("NOT_PAST".equals(f.dateLimit()) && d.isBefore(today)) errs.add(f.name() + ": cannot be in the past");
+                    } catch (DateTimeParseException e) { errs.add(f.name() + ": must be a date (yyyy-MM-dd)"); }
+                }
                 case "number" -> { if (!(v instanceof Number)) errs.add(f.name() + ": must be a number"); }
                 case "ref" -> { if (!refs.isActive(f.refType(), v.toString())) errs.add(f.name() + ": '" + v + "' is not a valid " + f.refType()); }
                 default -> {

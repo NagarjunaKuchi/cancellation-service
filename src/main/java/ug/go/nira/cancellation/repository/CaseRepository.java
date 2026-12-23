@@ -15,6 +15,9 @@ public interface CaseRepository extends JpaRepository<CaseEntity, UUID>, JpaSpec
     List<UUID> findWaitingForAssignment(Pageable page);
     Optional<CaseEntity> findByIdempotencyKey(String key);
 
+    /** Same rule as the uq_cs_case_open_id index: one case per identifier until it is closed. */
+    boolean existsByIdTypeAndIdValueAndClosedAtIsNull(String idType, String idValue);
+
     /** Row lock for the duration of the transaction: every state change starts here. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from CaseEntity c where c.id = :id")

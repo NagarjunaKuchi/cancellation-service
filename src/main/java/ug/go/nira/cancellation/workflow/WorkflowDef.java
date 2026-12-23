@@ -33,7 +33,8 @@ public record WorkflowDef(String name, Map<String, Role> roles, Intake intake, L
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Field(String name, String label, String type, boolean required, String refType, Integer maxLength,
-                        Map<String, Object> requiredWhen, String bind) {}
+                        Map<String, Object> requiredWhen, String bind,
+                        /** For a date: NOT_FUTURE (today or earlier) or NOT_PAST (today or later); absent = any date. */ String dateLimit) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DocumentWhen(String field, @JsonProperty("equals") Object value, String stage, List<String> categories) {}

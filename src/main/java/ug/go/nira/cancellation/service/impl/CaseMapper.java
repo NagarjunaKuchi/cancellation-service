@@ -18,7 +18,12 @@ final class CaseMapper {
         String v = c.getIdValue();
         String masked = v.length() <= 4 ? "****" : "*".repeat(v.length() - 4) + v.substring(v.length() - 4);
         return new CaseListItem(c.getApplicationId(), c.getIdType(), masked, c.getStatus(), c.getReasonCode(), c.getAssignedToName(),
-                c.getCreatedAt(), c.getStageDueAt());
+                c.getCreatedAt(), c.getStageDueAt(), reversalReason(c));
+    }
+
+    private static String reversalReason(CaseEntity c) {
+        Object r = Json.readMap(c.getAttrs()).get("reversalReason");
+        return r == null ? null : r.toString();
     }
 
     static CaseOutcome outcome(CaseEntity c) { return new CaseOutcome(c.getApplicationId(), c.getStatus(), c.getVersion()); }

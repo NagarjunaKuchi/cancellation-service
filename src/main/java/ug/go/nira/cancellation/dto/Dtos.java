@@ -36,11 +36,12 @@ public final class Dtos {
     /** Checks a NIN/AIN before a stop-listing is submitted. */
     public record IdValidationRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 50) @jakarta.validation.constraints.Pattern(regexp = "\\s*[A-Za-z0-9]+\\s*") String idValue,
                                       LocalDate dateOfBirth) {}
-    /** status is VALID, NOT_FOUND or DECEASED; idType is set when VALID. */
+    /** status is VALID, NOT_FOUND, DECEASED or ALREADY_OPEN (an open case exists); idType is set unless NOT_FOUND. */
     public record IdValidationResult(String status, String idType, String message) {}
     public record CaseOutcome(String applicationId, String status, long version) {}
     public record CaseListItem(String applicationId, String idType, String idValueMasked, String status, String reasonCode,
-                               String assignedToName, OffsetDateTime createdAt, OffsetDateTime stageDueAt) {}
+                               String assignedToName, OffsetDateTime createdAt, OffsetDateTime stageDueAt,
+                               /** Set once a reversal was requested: the reason chosen then (a REVERSAL_REASON code). */ String reversalReasonCode) {}
     public record PageDto<T>(List<T> items, long total, int page, int size) {}
     public record QueueSummary(String code, String label, long count) {}
 
@@ -55,7 +56,9 @@ public final class Dtos {
                             String comment, Map<String, Object> details, OffsetDateTime at) {}
     public record DocView(UUID id, String docType, String fileName, long sizeBytes, int stageSeq, OffsetDateTime uploadedAt) {}
     public record ActionOption(String code, String label, boolean enabled, String reason, List<WorkflowDef.Field> fields,
-                               boolean commentRequired, List<String> requiredDocuments) {}
+                               boolean commentRequired, List<String> requiredDocuments,
+                               /** Documents needed only for some answers, e.g. the newspaper publication when a notice was not served. */
+                               WorkflowDef.DocumentWhen documentWhen) {}
     public record CaseDetail(CaseHeader header, String statusLabel, List<StageView> stages, List<EventView> events,
                              List<DocView> documents, List<ActionOption> actions) {}
 
