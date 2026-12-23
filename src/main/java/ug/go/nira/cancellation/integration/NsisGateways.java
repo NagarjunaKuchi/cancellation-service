@@ -152,7 +152,7 @@ class NsisGateways implements Gateways.IdentityRegistry, Gateways.IdentityLookup
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("status", cfg.deactivatedStatus());
         request.put("identity", identity);
-        request.put("registrationId", applicationId);   // UNVERIFIED: NIRA's example shows a numeric id; the case's application id is used
+        request.put("registrationId", applicationId + "-" + System.currentTimeMillis());   // NIRA refuses a registrationId it has seen before (IDR-IDC-012)
         request.put("uin", uin);
         request.put(cfg.ninField().toLowerCase(Locale.ROOT), idValue);
         Map<String, Object> body = new LinkedHashMap<>();

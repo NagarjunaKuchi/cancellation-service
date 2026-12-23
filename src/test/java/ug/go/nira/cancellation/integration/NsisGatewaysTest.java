@@ -150,7 +150,7 @@ class NsisGatewaysTest {
         assertThat(patch.cookie()).isEqualTo("Authorization=tok-1");
         assertThat(patch.body()).contains("\"id\":\"mosip.id.update\"").contains("\"version\":\"v1\"").contains("\"status\":\"DEACTIVATED\"")
                 .contains("\"IDSchemaVersion\":9.4").contains("\"NIN\":\"CF967507982380\"").contains("\"uin\":\"7507982380\"")
-                .contains("\"nin\":\"CF967507982380\"").contains("\"registrationId\":\"CSP-1\"");
+                .contains("\"nin\":\"CF967507982380\"").contains("\"registrationId\":\"CSP-1-");
     }
 
     @Test
