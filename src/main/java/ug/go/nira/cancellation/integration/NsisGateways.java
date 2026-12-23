@@ -21,8 +21,8 @@ import ug.go.nira.cancellation.security.CancellationProperties;
 
 /**
  * Real adapters for NIRA's ID Repository (cancellation.integration.mode=nsis).
- * Supplied by NIRA: validate a NIN, read its details with history, and deactivate (PATCH identity). Nothing else.
- * The stop-list set/clear, re-activate and status-push calls have no known API: they fail (default) or are skipped with a
+ * Supplied by NIRA: validate a NIN, read its details with history, and deactivate / re-activate (PATCH identity). Nothing else.
+ * The stop-list set/clear and status-push calls have no known API: they fail (default) or are skipped with a
  * warning (cancellation.nsis.unsupported=skip). They never pretend to have reached NIRA.
  * UNVERIFIED against NIRA's real responses: attribute names, status words and date formats are configuration (see Nsis properties).
  * Identifiers are personal data: they are never logged or placed in exception messages.
@@ -135,14 +135,16 @@ class NsisGateways implements Gateways.IdentityRegistry, Gateways.IdentityLookup
 
     // ---- writes ------------------------------------------------------------------------------------------------
 
-    /** Deactivates the identity. Reads it first: an already-deactivated identity is left alone (the outbox may call twice), and the update needs its uin and schema version. */
-    @Override
-    public void deactivate(String idType, String idValue, String applicationId) {
-        Details d = fetch(idValue, false).orElseThrow(() -> new IllegalStateException("NSIS deactivate: identity not found"));
-        if (cfg.deactivatedStatus().equalsIgnoreCase(text(d.response, "status"))) { log.info("NSIS deactivate: already deactivated, app={}", applicationId); return; }
+    @Override public void deactivate(String t, String v, String a) { updateStatus("deactivate", cfg.deactivatedStatus(), v, a); }
+    @Override public void reactivate(String t, String v, String a) { updateStatus("reactivate", cfg.activatedStatus(), v, a); }
+
+    /** Sets the identity's status. Reads it first: one that already has it is left alone (the outbox may call twice), and the update needs its uin and schema version. */
+    private void updateStatus(String op, String status, String idValue, String applicationId) {
+        Details d = fetch(idValue, false).orElseThrow(() -> new IllegalStateException("NSIS " + op + ": identity not found"));
+        if (status.equalsIgnoreCase(text(d.response, "status"))) { log.info("NSIS {}: already {}, app={}", op, status, applicationId); return; }
         String uin = text(d.identity, cfg.uinField());
         if (uin == null) uin = text(d.response, cfg.uinField());
-        if (uin == null) throw new IllegalStateException("NSIS deactivate: the identity has no " + cfg.uinField());
+        if (uin == null) throw new IllegalStateException("NSIS " + op + ": the identity has no " + cfg.uinField());
 
         Map<String, Object> identity = new LinkedHashMap<>();
         JsonNode schema = d.identity == null ? null : d.identity.get(cfg.schemaVersionField());
@@ -150,7 +152,7 @@ class NsisGateways implements Gateways.IdentityRegistry, Gateways.IdentityLookup
         else if (schema != null && !schema.isNull()) identity.put(cfg.schemaVersionField(), schema.asText());
         identity.put(cfg.ninField(), idValue);
         Map<String, Object> request = new LinkedHashMap<>();
-        request.put("status", cfg.deactivatedStatus());
+        request.put("status", status);
         request.put("identity", identity);
         request.put("registrationId", applicationId + "-" + System.currentTimeMillis());   // NIRA refuses a registrationId it has seen before (IDR-IDC-012)
         request.put("uin", uin);
@@ -165,12 +167,11 @@ class NsisGateways implements Gateways.IdentityRegistry, Gateways.IdentityLookup
         var reply = client.patch(cfg.identityPath() + "/", body);
         String err = NsisClient.firstErrorCode(reply.body());
         if (reply.status() / 100 != 2 || err != null)
-            throw new IllegalStateException("NSIS deactivate failed: HTTP " + reply.status() + (err == null ? "" : " " + err));
-        log.info("NSIS deactivate ok app={}", applicationId);
+            throw new IllegalStateException("NSIS " + op + " failed: HTTP " + reply.status() + (err == null ? "" : " " + err));
+        log.info("NSIS {} ok app={}", op, applicationId);
     }
 
     @Override public void setStopListed(String t, String v, String a) { unsupported("set-stoplisted", a); }
-    @Override public void reactivate(String t, String v, String a) { unsupported("reactivate", a); }
     @Override public void clearStopList(String t, String v, String a) { unsupported("clear-stoplist", a); }
     @Override public void sendStatus(String t, String v, String a, String s) { unsupported("send-status", a); }
 

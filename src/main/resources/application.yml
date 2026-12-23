@@ -82,7 +82,7 @@ cancellation:
     connect-timeout-seconds: ${NSIS_CONNECT_TIMEOUT_SECONDS:5}
     read-timeout-seconds: ${NSIS_READ_TIMEOUT_SECONDS:30}
     identity-path: ${NSIS_IDENTITY_PATH:/idrepository/v1/identity}
-    unsupported: ${NSIS_UNSUPPORTED:fail}         # stop-list / re-activate / status calls have no NIRA API: fail | skip
+    unsupported: ${NSIS_UNSUPPORTED:fail}         # stop-list / status calls have no NIRA API: fail | skip
     # Response field names, status words and date formats are unverified defaults; override with the properties
     # cancellation.nsis.active-statuses, deceased-statuses, dob-field, dob-formats, fields.* if NIRA's responses differ.
   notification:                                   # used when notifier=mosip

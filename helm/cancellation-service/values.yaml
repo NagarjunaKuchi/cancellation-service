@@ -29,7 +29,7 @@ config:
   nsis:                              # used when integrationMode=nsis
     baseUrl: ""                      # e.g. https://api-internal.nsis.nira.go.ug (no trailing slash)
     appId: admin
-    unsupported: fail                # stop-list / re-activate / status calls have no NIRA API yet: fail | skip
+    unsupported: fail                # stop-list / status calls have no NIRA API yet: fail | skip
   notifier: ""
   notification:
     baseUrl: ""                      # e.g. https://notifier.example.org/v1/notifier

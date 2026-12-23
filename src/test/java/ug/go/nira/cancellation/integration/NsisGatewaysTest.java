@@ -154,6 +154,25 @@ class NsisGatewaysTest {
     }
 
     @Test
+    void reactivatePatchesTheActivatedStatusWithANewRegistrationId() throws Exception {
+        var g = gw();
+        g.deactivate("NIN", "CF967507982380", "CSP-1");
+        Thread.sleep(5);
+        status = "DEACTIVATED";
+        g.reactivate("NIN", "CF967507982380", "CSP-1");
+        var patches = seen.stream().filter(s -> s.method().equals("PATCH")).map(Seen::body).toList();
+        assertThat(patches).hasSize(2);
+        assertThat(patches.get(1)).contains("\"status\":\"ACTIVATED\"");
+        assertThat(patches.stream().map(b -> b.replaceAll(".*\"registrationId\":\"([^\"]+)\".*", "$1")).distinct()).hasSize(2);
+    }
+
+    @Test
+    void reactivateIsIdempotent() {
+        gw().reactivate("NIN", "CF967507982380", "CSP-1");
+        assertThat(seen.stream().noneMatch(s -> s.method().equals("PATCH"))).isTrue();
+    }
+
+    @Test
     void deactivateIsIdempotent() {
         status = "DEACTIVATED";
         gw().deactivate("NIN", "CF967507982380", "CSP-1");

@@ -20,8 +20,8 @@ Unverified: NIRA's authentication scheme for that service (bearer token assumed)
 
 ## NIRA ID Repository (`config.integrationMode=nsis`)
 Set `config.nsis.baseUrl` and put `NSIS_CLIENT_ID` and `NSIS_SECRET_KEY` in the Secret (the service refuses to start without them). Login follows NIRA's script: POST client id, secret key and app id to `/v1/authmanager/authenticate/clientidsecretkey`; the `Authorization` cookie is cached and sent back as a cookie; one fresh login is made on 401/403.
-Implemented: validate/read a NIN (`GET /idrepository/v1/identity/idvid/<nin>@nin?type=all&idType=handle`), details with history (`&includeHistory=true`), deactivate (`PATCH /idrepository/v1/identity/`, skipped when already deactivated).
-Not implemented, no NIRA API supplied: set/clear stop-list, re-activate, status push. They fail (outbox retries, then dead-letters) or, with `config.nsis.unsupported=skip`, are skipped with a warning.
+Implemented: validate/read a NIN (`GET /idrepository/v1/identity/idvid/<nin>@nin?type=all&idType=handle`), details with history (`&includeHistory=true`), deactivate and re-activate (`PATCH /idrepository/v1/identity/`, skipped when the ID already has that status).
+Not implemented, no NIRA API supplied: set/clear stop-list, status push. They fail (outbox retries, then dead-letters) or, with `config.nsis.unsupported=skip`, are skipped with a warning.
 Unverified: response attribute names, status words, date formats (all overridable, see `cancellation.nsis.*` in `application.yml`), and the identifier format that marks an AIN (`cancellation.nsis.ain-pattern`). Notifications still need `config.notifier` (`mosip` or `stub`); with `nsis` and no notifier the service refuses to start.
 
 ## Database

@@ -43,7 +43,7 @@ public record CancellationProperties(
 
     /**
      * NIRA's national ID system (ID Repository), used when integration.mode=nsis. Everything environment-specific is configuration:
-     * host, credentials, paths, field names and status words. unsupported (fail|skip) says what the stop-list, re-activate and status-push calls do: NIRA has supplied no API for them. The defaults of the field names and statuses are NOT verified against
+     * host, credentials, paths, field names and status words. unsupported (fail|skip) says what the stop-list and status-push calls do: NIRA has supplied no API for them. The defaults of the field names and statuses are NOT verified against
      * NIRA's real responses (only the three request shapes were supplied); check them against a real response before go-live.
      */
     public record Nsis(String baseUrl, @DefaultValue("/v1/authmanager/authenticate/clientidsecretkey") String authPath,
@@ -57,7 +57,7 @@ public record CancellationProperties(
                        @DefaultValue("IDR-IDC-007") List<String> notFoundCodes,
                        @DefaultValue("ACTIVATED") List<String> activeStatuses,
                        @DefaultValue List<String> deceasedStatuses,
-                       @DefaultValue("DEACTIVATED") String deactivatedStatus,
+                       @DefaultValue("DEACTIVATED") String deactivatedStatus, @DefaultValue("ACTIVATED") String activatedStatus,
                        @DefaultValue("dateOfBirth") String dobField, @DefaultValue({"dd/MM/yyyy", "yyyy-MM-dd"}) List<String> dobFormats,
                        @DefaultValue("mosip.id.update") String updateRequestId, @DefaultValue("v1") String updateRequestVersion,
                        @DefaultValue("UIN") String uinField, @DefaultValue("IDSchemaVersion") String schemaVersionField,
