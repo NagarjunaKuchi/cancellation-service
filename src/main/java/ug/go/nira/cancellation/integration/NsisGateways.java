@@ -71,7 +71,7 @@ class NsisGateways implements Gateways.IdentityRegistry, Gateways.IdentityLookup
 
     private Optional<Details> fetch(String idValue, boolean history) {
         String type = isAin(idValue) ? "AIN" : "NIN";
-        String handle = idValue.toLowerCase(Locale.ROOT) + "@" + (type.equals("AIN") ? cfg.ainHandle() : cfg.ninHandle());
+        String handle = idValue.toLowerCase(Locale.ROOT) + "@" + cfg.ninHandle();   // the ID Repository keeps AINs under the NIN handle too
         // the handle is URL-encoded as a whole, so "@" becomes %40 as in NIRA's own history example
         String path = cfg.identityPath() + "/idvid/" + URLEncoder.encode(handle, StandardCharsets.UTF_8) + "?" + cfg.idvidQuery() + (history ? "&includeHistory=true" : "");
         var reply = client.get(path);

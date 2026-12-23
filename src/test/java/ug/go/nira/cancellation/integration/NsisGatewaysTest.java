@@ -179,8 +179,8 @@ class NsisGatewaysTest {
     }
 
     @Test
-    void aValueMatchingTheAinPatternUsesTheAinHandle() {
-        gw().find("A1234567");
-        assertThat(seen.get(1).uri()).contains("a1234567%40ain");
+    void anAinIsLookedUpUnderTheNinHandle() {
+        assertThat(gw().find("A1234567").orElseThrow().idType()).isEqualTo("AIN");
+        assertThat(seen.get(1).uri()).contains("a1234567%40nin");
     }
 }

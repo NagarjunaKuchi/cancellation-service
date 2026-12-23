@@ -53,7 +53,7 @@ public record CancellationProperties(
                        @DefaultValue("5") int connectTimeoutSeconds, @DefaultValue("30") int readTimeoutSeconds,
                        @DefaultValue("/idrepository/v1/identity") String identityPath,
                        @DefaultValue("type=all&idType=handle") String idvidQuery,
-                       @DefaultValue("nin") String ninHandle, @DefaultValue("ain") String ainHandle, @DefaultValue("^A") String ainPattern,
+                       @DefaultValue("nin") String ninHandle, @DefaultValue("^A") String ainPattern,
                        @DefaultValue("IDR-IDC-007") List<String> notFoundCodes,
                        @DefaultValue("ACTIVATED") List<String> activeStatuses,
                        @DefaultValue List<String> deceasedStatuses,
