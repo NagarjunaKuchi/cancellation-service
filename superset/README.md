@@ -9,7 +9,7 @@ Statistics only. Dashboards read the `v_rpt_*` views through the read-only `supe
 | `provision_dashboards.py` | Creates the "Cancellation - Overview" dashboard (11 charts) through Superset's API, enables embedding, prints `EMBEDDED_ID=...`. Safe to re-run. |
 
 ## Switch (default off)
-Reports are off until you turn them on:
+Reports are off until you turn them on (full production walk-through: `docs/enable-reports-production.md`):
 1. Run `provision_dashboards.py` (needs `SS`, `PW`, `EMBED_DOMAINS` = portal origin) and note the `EMBEDDED_ID`.
 2. Service: `config.reports.supersetUrl`, `config.reports.dashboards=<EMBEDDED_ID>`; secret keys `SUPERSET_USER`, `SUPERSET_PASSWORD`.
 3. UI: `config.reportsEnabled=true`, `config.reportDashboards='[{"id":"<EMBEDDED_ID>","label":"Overview"}]'`, `config.supersetPublicUrl`.
