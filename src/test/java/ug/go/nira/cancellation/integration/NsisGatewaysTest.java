@@ -150,7 +150,26 @@ class NsisGatewaysTest {
         assertThat(patch.cookie()).isEqualTo("Authorization=tok-1");
         assertThat(patch.body()).contains("\"id\":\"mosip.id.update\"").contains("\"version\":\"v1\"").contains("\"status\":\"DEACTIVATED\"")
                 .contains("\"IDSchemaVersion\":9.4").contains("\"NIN\":\"CF967507982380\"").contains("\"uin\":\"7507982380\"")
-                .contains("\"nin\":\"CF967507982380\"").contains("\"registrationId\":\"CSP-1\"");
+                .contains("\"nin\":\"CF967507982380\"").contains("\"registrationId\":\"CSP-1-");
+    }
+
+    @Test
+    void reactivatePatchesTheActivatedStatusWithANewRegistrationId() throws Exception {
+        var g = gw();
+        g.deactivate("NIN", "CF967507982380", "CSP-1");
+        Thread.sleep(5);
+        status = "DEACTIVATED";
+        g.reactivate("NIN", "CF967507982380", "CSP-1");
+        var patches = seen.stream().filter(s -> s.method().equals("PATCH")).map(Seen::body).toList();
+        assertThat(patches).hasSize(2);
+        assertThat(patches.get(1)).contains("\"status\":\"ACTIVATED\"");
+        assertThat(patches.stream().map(b -> b.replaceAll(".*\"registrationId\":\"([^\"]+)\".*", "$1")).distinct()).hasSize(2);
+    }
+
+    @Test
+    void reactivateIsIdempotent() {
+        gw().reactivate("NIN", "CF967507982380", "CSP-1");
+        assertThat(seen.stream().noneMatch(s -> s.method().equals("PATCH"))).isTrue();
     }
 
     @Test
@@ -179,8 +198,8 @@ class NsisGatewaysTest {
     }
 
     @Test
-    void aValueMatchingTheAinPatternUsesTheAinHandle() {
-        gw().find("A1234567");
-        assertThat(seen.get(1).uri()).contains("a1234567%40ain");
+    void anAinIsLookedUpUnderTheNinHandle() {
+        assertThat(gw().find("A1234567").orElseThrow().idType()).isEqualTo("AIN");
+        assertThat(seen.get(1).uri()).contains("a1234567%40nin");
     }
 }
